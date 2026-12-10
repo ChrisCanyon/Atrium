@@ -18,9 +18,10 @@ import time
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gateway import service_ports
 from gateway.request_lifecycle import ClientConnection
 
-UPSTREAM_HOST, UPSTREAM_PORT = "127.0.0.1", 8021
+UPSTREAM_HOST, UPSTREAM_PORT = service_ports.HOST, service_ports.load()["gateway"]
 MAX_REQUEST = 16 * 1024 * 1024
 ROUTES = {
     "GET": {"/health", "/v1/models", "/v1/inventory", "/v1/client"},

@@ -22,6 +22,14 @@ class ProcessPreflightTests(unittest.TestCase):
                 benchmark.check_no_other_server()
         process.terminate.assert_not_called()
 
+    def test_refusal_names_the_running_server(self):
+        process = self.process(error=benchmark.psutil.TimeoutExpired(0))
+        process.pid = 4242
+        process.info["exe"] = r"C:\other\runtime\llama-server.exe"
+        with patch.object(benchmark.psutil, "process_iter", return_value=[process]):
+            with self.assertRaisesRegex(RuntimeError, r"PID 4242, C:\\other\\runtime"):
+                benchmark.check_no_other_server()
+
     def test_exited_worker_with_retained_handles_is_allowed(self):
         process = self.process()
         with patch.object(benchmark.psutil, "process_iter", return_value=[process]):

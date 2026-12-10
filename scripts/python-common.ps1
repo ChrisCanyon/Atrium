@@ -22,3 +22,12 @@ function Get-ProjectPython {
     }
     throw 'Python 3.12+ was not found. Install Python from python.org, then rerun setup.'
 }
+
+# Returns this installation's dashboard, gateway and control ports from gateway/service_ports.py.
+function Get-ServicePorts {
+    param([Parameter(Mandatory=$true)][string]$Root, [string]$Python)
+    if (-not $Python) { $Python = Get-ProjectPython -Root $Root }
+    $json = & $Python (Join-Path (Split-Path $PSScriptRoot -Parent) 'gateway/service_ports.py') $Root
+    if ($LASTEXITCODE -ne 0) { throw 'Invalid service_ports in config.json; see the error above.' }
+    return ($json | ConvertFrom-Json)
+}

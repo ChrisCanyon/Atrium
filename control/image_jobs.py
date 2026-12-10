@@ -11,7 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from gateway import registry
+from gateway import registry, service_ports
 from . import store
 
 POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="image-lab")
@@ -135,7 +135,7 @@ def _client():
     if str(source) not in sys.path:
         sys.path.insert(0, str(source))
     from atrium_client import AtriumClient
-    return AtriumClient(url="http://127.0.0.1:8021",
+    return AtriumClient(url=service_ports.url("gateway"),
                             api_key_file=registry.ROOT / "state/gateway-client-key.txt")
 
 

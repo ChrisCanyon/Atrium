@@ -10,8 +10,8 @@ after this works.
 - Windows 10 or 11 with Windows PowerShell 5.1 or PowerShell 7.
 - Python 3.12 or newer from python.org, and Git.
 - An NVIDIA GPU is recommended. CPU-only works but is slow.
-- A llama.cpp release build for your GPU (for example the `win-cuda` zip from
-  the llama.cpp releases page) and at least one chat model in GGUF format.
+- A llama.cpp Windows build and at least one chat model in GGUF format (see
+  step 2).
 
 Run every command from the repository root.
 
@@ -19,7 +19,7 @@ Run every command from the repository root.
 
 ```powershell
 git clone --recurse-submodules https://github.com/ChrisCanyon/Atrium.git
-cd atrium
+cd Atrium
 ./scripts/setup-python.ps1
 ```
 
@@ -33,8 +33,20 @@ installed media assets without downloading, installing packages or building.
 
 ## 2. Add the runtime and models
 
-Put `llama-server.exe` and its DLLs in `runtime/`, and your GGUF files in
-`models/`. Both folders are ignored by Git.
+Download a llama.cpp build from https://github.com/ggml-org/llama.cpp/releases.
+Binaries are attached to the numbered `bNNNN` releases; the release GitHub marks
+"Latest" may have none. Atrium is tested with build `b11968`; newer builds
+usually work.
+
+- NVIDIA GPU: download both `llama-bNNNN-bin-win-cuda-<version>-x64.zip` and
+  `cudart-llama-bin-win-cuda-<version>-x64.zip` with the same CUDA version. The
+  first has no CUDA runtime DLLs; without the second, the server fails to load.
+- CPU only: `llama-bNNNN-bin-win-cpu-x64.zip` is enough.
+
+Put `llama-server.exe` and all DLLs from those zips in `runtime/`, and your GGUF
+files in `models/`. Both folders are ignored by Git. For a first test, a small
+instruct model is enough, for example `gemma-3-270m-it-Q4_K_M.gguf` from the
+ungated `unsloth/gemma-3-270m-it-GGUF` repository on Hugging Face.
 
 Resolved asset paths must remain inside the installation. Links to files outside
 the installation are rejected; links resolving inside it are allowed. If the files
@@ -70,22 +82,41 @@ primary node; no observer or secondary configuration is required.
 ```
 
 The control service listens on `127.0.0.1:8022` and the gateway on
-`127.0.0.1:8021`. No model loads yet. `./scripts/start-atrium.ps1` also requires an installed OpenChamber; it starts
+`127.0.0.1:8021`. No model loads yet. To use other ports, for example to run a
+second installation beside an existing one, add a `service_ports` block to this
+installation's `config.json` before starting anything:
+
+```json
+"service_ports": {"dashboard": 9020, "gateway": 9021, "control": 9022, "model_base": 9200}
+```
+
+Every script and service of this installation then uses those ports; omitted
+entries keep their defaults. `model_base` sets where this installation's model
+servers listen: saved configuration N uses port `model_base + N` (8201, 8202, ...
+by default), whatever `port` its settings file names. Starting a model on a port
+that something else already holds fails with the owning PID. Use the matching
+gateway URL in step 6.
+
+Stop the services with `./scripts/stop-gateway.ps1`, `./scripts/stop-control.ps1`
+and `./scripts/stop-dashboard.ps1`. `./scripts/start-atrium.ps1` also requires an installed OpenChamber; it starts
 these plus the dashboard (`http://127.0.0.1:8020/`) and OpenChamber, and
-`./scripts/install-startup.ps1` registers that launcher at logon.
+`./scripts/install-startup.ps1` registers that launcher as a Windows logon
+scheduled task, which persists until you remove it.
 
 ## 5. Import a model and publish an alias
 
 ```powershell
 ./scripts/cluster-admin.ps1 model-import primary my-model.gguf
-./scripts/cluster-admin.ps1 config-save primary <sha256> ./my-settings.json
+./scripts/cluster-admin.ps1 config-save primary <sha256> ./private/my-settings.json
 ./scripts/cluster-admin.ps1 benchmark-run <configuration-id> fit
 ./scripts/cluster-admin.ps1 publish <configuration-id> my-chat --default --minimum-context 32768 --description "My local chat model"
 ```
 
-`model-import` prints the file's SHA-256. `my-settings.json` holds the launch
-settings for that model; the fields match `config/node.example.json`, and the
-dashboard's Chat Lab page edits the same settings. The `fit` benchmark searches for an allocation that loads; validate sustained
+`model-import` prints the file's SHA-256. `private/my-settings.json` (ignored by
+Git) holds the launch settings for that model; the fields match `config/node.example.json`, and the
+dashboard's Chat Lab page edits the same settings. The `fit` benchmark searches for an allocation that loads, and refuses to run
+while any other llama.cpp server is running on the machine, including another
+installation's, because it would distort the measurement. Validate sustained
 inference and occupied-context headroom separately. `publish` creates the
 deployment and the alias applications use.
 
@@ -93,6 +124,11 @@ deployment and the alias applications use.
 
 Create one key per application. The CLI writes the key to the file and never
 prints it; `private/` is ignored by Git.
+
+`connect` saves the URL and key path for your Windows user, shared by every
+installation and every application using the client. If this machine already
+has another installation or client connection, skip `connect` and set
+`ATRIUM_URL` and `ATRIUM_API_KEY_FILE` in this shell instead.
 
 ```powershell
 ./scripts/cluster-admin.ps1 client-key-create my-app --output ./private/my-app.key

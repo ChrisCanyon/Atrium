@@ -10,10 +10,11 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from gateway import manager, nodes, registry
+from gateway import manager, nodes, registry, service_ports
 from . import catalog, downloads, image_jobs, jobs, store
 
-HOST, PORT = "127.0.0.1", 8022
+HOST, PORT = service_ports.HOST, service_ports.load()["control"]
+GATEWAY = service_ports.url("gateway")
 MAX_BODY = 3 * 1024 * 1024
 
 
@@ -23,9 +24,12 @@ def _profile(config):
     node = config["node"]
     settings["host"] = "127.0.0.1"
     settings["node_id"] = nodes.identity(node, registry.ROOT)
-    settings["port"] = (8200 if node == "primary" else 8300) + config["id"]
+    ports = service_ports.load()
+    settings["port"] = (ports["model_base"] if node == "primary" else 8300) + config["id"]
     if settings["port"] > 65000:
         raise ValueError("Configuration index exceeds available lab ports")
+    if node == "primary" and settings["port"] in (ports["dashboard"], ports["gateway"], ports["control"]):
+        raise ValueError("Model port collides with a service port; change service_ports.model_base")
     settings["model"] = Path(settings["model_path"]).stem
     if "runtime_path" not in settings:
         settings["runtime_path"] = nodes.deployment_defaults(node, registry.ROOT)["runtime_path"]
@@ -189,7 +193,7 @@ class Handler(BaseHTTPRequestHandler):
     def _authorized(self):
         if self.client_address[0] != "127.0.0.1":
             return False
-        if self.headers.get("Host", "").lower() not in ("127.0.0.1:8022", "localhost:8022"):
+        if self.headers.get("Host", "").lower() not in service_ports.loopback_hosts(PORT):
             return False
         expected = "Bearer " + manager.key(manager.ADMIN_KEY)
         return hmac.compare_digest(self.headers.get("Authorization", ""), expected)
@@ -208,7 +212,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _gateway(self, method, path, body=None):
         request = urllib.request.Request(
-            "http://127.0.0.1:8021/internal" + path,
+            GATEWAY + "/internal" + path,
             data=json.dumps(body).encode() if body is not None else None,
             method=method,
             headers={"Authorization": "Bearer " + manager.key(manager.ADMIN_KEY),

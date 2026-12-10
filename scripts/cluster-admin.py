@@ -10,7 +10,10 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTROL = "http://127.0.0.1:8022"
+sys.path.insert(0, str(ROOT))
+from gateway import service_ports  # noqa: E402
+
+CONTROL = service_ports.url("control")
 
 
 def request(path, data=None):
@@ -301,8 +304,8 @@ def main(argv=None):
                 result = workspace.status()
         elif name == "doctor":
             result = {}
-            for service, url in (("control", CONTROL), ("gateway", "http://127.0.0.1:8021"),
-                                 ("dashboard", "http://127.0.0.1:8020"),
+            for service, url in (("control", CONTROL), ("gateway", service_ports.url("gateway")),
+                                 ("dashboard", service_ports.url("dashboard")),
                                  ("openchamber", "http://127.0.0.1:3000")):
                 try:
                     with urllib.request.urlopen(url + "/health", timeout=3) as response:

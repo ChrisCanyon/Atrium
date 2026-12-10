@@ -6,6 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'openchamber-path.ps1')
+. (Join-Path $PSScriptRoot 'python-common.ps1')
 
 function Test-ServiceReady($Service) {
     if (-not $Service.Url) { return [bool](Get-ServiceListener $Service) }
@@ -72,7 +73,11 @@ function Write-StartupEvent([string]$Message) {
 # Dot-sourcing exposes the repair functions for isolated regression tests only.
 if ($MyInvocation.InvocationName -ne '.') {
     New-Item -ItemType Directory -Force (Join-Path $root 'logs') | Out-Null
-    $mutex = New-Object System.Threading.Mutex($false, 'Local\AtriumStartupSupervisor')
+    $ports = Get-ServicePorts -Root $root
+    # One supervisor per installation, so a second checkout can run its own.
+    $rootHash = [Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToLowerInvariant()))
+    $mutexName = 'Local\AtriumStartupSupervisor-' + [BitConverter]::ToString($rootHash, 0, 8).Replace('-', '')
+    $mutex = New-Object System.Threading.Mutex($false, $mutexName)
     $ownsMutex = $false
     try {
         try { $ownsMutex = $mutex.WaitOne(0) }
@@ -82,9 +87,9 @@ if ($MyInvocation.InvocationName -ne '.') {
             $OpenChamberLab = Get-OpenChamberHome -Root $root
         }
         $services = @(
-            @{Name='control'; Port=8022; Address='127.0.0.1'; Url='http://127.0.0.1:8022/health'; Launcher=(Join-Path $PSScriptRoot 'start-control.ps1')},
-            @{Name='gateway'; Port=8021; Address='127.0.0.1'; Url='http://127.0.0.1:8021/health'; Launcher=(Join-Path $PSScriptRoot 'start-gateway.ps1')},
-            @{Name='dashboard'; Port=8020; Address='127.0.0.1'; Url='http://127.0.0.1:8020/health'; Launcher=(Join-Path $PSScriptRoot 'start-dashboard.ps1')},
+            @{Name='control'; Port=$ports.control; Address='127.0.0.1'; Url="http://127.0.0.1:$($ports.control)/health"; Launcher=(Join-Path $PSScriptRoot 'start-control.ps1')},
+            @{Name='gateway'; Port=$ports.gateway; Address='127.0.0.1'; Url="http://127.0.0.1:$($ports.gateway)/health"; Launcher=(Join-Path $PSScriptRoot 'start-gateway.ps1')},
+            @{Name='dashboard'; Port=$ports.dashboard; Address='127.0.0.1'; Url="http://127.0.0.1:$($ports.dashboard)/health"; Launcher=(Join-Path $PSScriptRoot 'start-dashboard.ps1')},
             @{Name='openchamber'; Port=3000; Address='127.0.0.1'; Url='http://127.0.0.1:3000/health'; ReadyProperty='isOpenCodeReady'; Launcher=(Join-Path $PSScriptRoot 'start-openchamber.ps1'); Arguments=('-LabPath "{0}"' -f $OpenChamberLab)}
         )
         $workspace = Get-AtriumLanWorkspace -Root $root

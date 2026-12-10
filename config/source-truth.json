@@ -59,6 +59,7 @@
       "runtime_adapters.py",
       "server.py",
       "service_adapters.py",
+      "service_ports.py",
       "worker_profiles.py"
     ],
     "runtime_maintenance": [

@@ -9,7 +9,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from gateway import manager, registry
+from gateway import manager, registry, service_ports
 from . import benchmark, store
 
 POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="chat-lab")
@@ -23,7 +23,7 @@ def running_on(node):
 
 
 def gateway(path, body):
-    url = "http://127.0.0.1:8021/internal/control/" + path
+    url = service_ports.url("gateway") + "/internal/control/" + path
     request = urllib.request.Request(
         url, data=json.dumps(body).encode(), method="POST",
         headers={"Authorization": "Bearer " + manager.key(manager.ADMIN_KEY),

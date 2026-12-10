@@ -44,7 +44,11 @@ if (-not $SkipClient) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root '.git'))) {
             throw 'Client source is missing from this source archive. Clone recursively, or use -SkipClient for a model-only node.'
         }
-        git -C $Root submodule update --init client
+        # Git reports progress on stderr, which Windows PowerShell treats as an error under redirection.
+        $previousPreference = $ErrorActionPreference
+        $ErrorActionPreference = 'Continue'
+        git -C $Root submodule update --init client 2>&1 | Out-Host
+        $ErrorActionPreference = $previousPreference
         if ($LASTEXITCODE -ne 0) { throw 'Failed to initialize the client submodule' }
     }
     & $VenvPython -m pip install --no-warn-script-location -e $clientSource

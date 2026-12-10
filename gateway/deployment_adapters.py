@@ -27,6 +27,15 @@ class Started:
     created: bool
 
 
+def listening_pid(port):
+    """Return the PID listening on a local TCP port, or None when the port is free."""
+    import psutil
+    for connection in psutil.net_connections(kind="tcp"):
+        if connection.status == psutil.CONN_LISTEN and connection.laddr and connection.laddr.port == port:
+            return connection.pid
+    return None
+
+
 class LocalProcess:
     probe_unready = False
     can_switch_unowned = False
@@ -70,6 +79,10 @@ class LocalProcess:
         settings = json.loads((context.root / path).read_text(encoding="utf-8-sig"))
         if settings.get("model") != row["model"]:
             raise RuntimeError("Profile differs; activate a matching saved profile first")
+        holder = listening_pid(settings["port"])
+        if holder is not None:
+            raise RuntimeError(f"Model port {settings['port']} is already in use by PID {holder}; if another "
+                               "installation owns it, set service_ports.model_base in this config.json")
         options = ("-DeploymentId", name) if row["manager"] == "local" else ()
         context.script("start-model.ps1", "-ConfigFile", path, *options)
         instance = self.instance(name, row, context)

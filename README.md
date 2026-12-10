@@ -10,13 +10,14 @@ See the [step-by-step install guide](docs/install.md) and [usage reference](docs
 
 Prerequisites: Windows, Git and Python 3.12+. Install the driver/runtime required by your chosen backend separately. Node.js is required only for optional OpenChamber; SSH is required only for a remote node.
 
+See the [step-by-step install guide](docs/install.md) for the full sequence, runtime downloads and port settings.
+
 ```powershell
-git submodule update --init client
 ./scripts/setup-python.ps1
 ./.venv-cluster/Scripts/python.exe ./scripts/initialize-gateway.py
 ```
 
-Initialization creates ignored `config.json` with a unique local node identity and placeholder model settings. Existing configuration is never overwritten. The shipped route registry is empty: a fresh clone does not start someone else's models or connect to their computers.
+Initialization creates ignored `config.json` with a unique local node identity and placeholder model settings. Existing configuration is never overwritten. If another installation already runs on this machine, set `service_ports` in `config.json` before starting anything ([install guide](docs/install.md#4-start-the-services)). The shipped route registry is empty: a fresh clone does not start someone else's models or connect to their computers.
 
 ```powershell
 ./scripts/start-control.ps1
@@ -28,7 +29,7 @@ Open `http://127.0.0.1:8020`. Inference listens at `http://127.0.0.1:8021/v1`; t
 
 ```powershell
 ./scripts/cluster-admin.ps1 model-import primary model.gguf
-./scripts/cluster-admin.ps1 config-save primary <model-sha256> ./my-settings.json
+./scripts/cluster-admin.ps1 config-save primary <model-sha256> ./private/my-settings.json
 ./scripts/cluster-admin.ps1 benchmark-run <configuration-id> fit
 ./scripts/cluster-admin.ps1 benchmark-run <configuration-id> curve
 ./scripts/cluster-admin.ps1 publish <configuration-id> assistant
@@ -42,6 +43,8 @@ Use the separate `client/` package for consumers. Give each application a named 
 
 ```powershell
 ./scripts/cluster-admin.ps1 client-key-create my-app --output ./private/my-app.key
+# connect saves a per-user setting shared by every installation; with more than one,
+# set ATRIUM_URL and ATRIUM_API_KEY_FILE per shell instead.
 ./scripts/atrium.ps1 connect http://127.0.0.1:8021 --key-file ./private/my-app.key
 ./scripts/atrium.ps1 whoami
 ./scripts/atrium.ps1 inventory
