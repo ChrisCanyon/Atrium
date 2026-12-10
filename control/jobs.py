@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
@@ -158,6 +159,9 @@ def _run(run_id, config, kind, options, event):
                  "cancelled" if event.is_set() else
                  "failed" if failure else "done")
         store.update_run(registry.DATABASE, run_id, state=state, result=result, error=failure)
+        if state == "failed":
+            print(json.dumps({"event": "benchmark_failed", "run_id": run_id, "kind": kind, "node": node,
+                              "error": failure}), file=sys.stderr, flush=True)
         with EVENT_LOCK:
             EVENTS.pop(run_id, None)
 

@@ -109,16 +109,28 @@ scheduled task, which persists until you remove it.
 ./scripts/cluster-admin.ps1 model-import primary my-model.gguf
 ./scripts/cluster-admin.ps1 config-save primary <sha256> ./private/my-settings.json
 ./scripts/cluster-admin.ps1 benchmark-run <configuration-id> fit
-./scripts/cluster-admin.ps1 publish <configuration-id> my-chat --default --minimum-context 32768 --description "My local chat model"
+./scripts/cluster-admin.ps1 publish <configuration-id> my-chat --default --description "My local chat model"
 ```
 
-`model-import` prints the file's SHA-256. `private/my-settings.json` (ignored by
-Git) holds the launch settings for that model; the fields match `config/node.example.json`, and the
-dashboard's Chat Lab page edits the same settings. The `fit` benchmark searches for an allocation that loads, and refuses to run
+`model-import` takes a file name inside `models/` and prints its SHA-256.
+`config-save` prints the configuration id the later commands use.
+
+`private/my-settings.json` (ignored by Git) holds the launch settings for that
+model. Start from a copy of `config/node.example.json` and set `model_path`,
+`context_size`, `gpu_layers` and `threads`; the dashboard's Chat Lab page edits
+the same settings. `backend` chooses where the deployment is scheduled: the
+default `gpu`, or `cpu` for a model that runs entirely on the processor (use it
+with `"gpu_layers": 0`). The settings' `port` is ignored; publish assigns the
+model server port from `service_ports.model_base` (step 4).
+
+The `fit` benchmark searches for an allocation that loads. It refuses to run
 while any other llama.cpp server is running on the machine, including another
-installation's, because it would distort the measurement. Validate sustained
-inference and occupied-context headroom separately. `publish` creates the
-deployment and the alias applications use.
+installation's, because that would distort the measurement. `publish` does not
+require a benchmark, so on a shared machine you can publish first and check the
+model with a chat request. Validate sustained inference and occupied-context
+headroom separately. `publish` creates the deployment and the alias
+applications use; `--minimum-context` (at most the configuration's
+`context_size`) sets the smallest context the alias guarantees.
 
 ## 6. Connect an application
 
@@ -136,6 +148,9 @@ has another installation or client connection, skip `connect` and set
 ./scripts/atrium.ps1 inventory
 'Say hello in five words.' | ./scripts/atrium.ps1 chat my-chat -
 ```
+
+`ATRIUM_URL` is the gateway's base URL without `/v1`, for example
+`http://127.0.0.1:9021` for a second installation on port 9021.
 
 Other projects install the client with
 `pipx install git+https://github.com/ChrisCanyon/atrium-client.git` and

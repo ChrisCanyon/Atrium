@@ -37,13 +37,17 @@ def request(path, data=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    summaries = {"doctor": "Check this installation's services; checked URLs go to stderr",
+                 "status": "Show deployments, aliases, ports and load state",
+                 "models": "List imported model files", "aliases": "List published aliases",
+                 "benchmarks": "List benchmark runs"}
     for name in ("doctor", "overview", "status", "request-status", "inventory", "models",
                  "benchmarks", "image-deployments", "image-benchmarks", "image-baseline", "icons", "aliases"):
-        sub.add_parser(name)
+        sub.add_parser(name, help=summaries.get(name))
     sub.add_parser('clients', help='List named API clients without credentials')
     key_create = sub.add_parser('client-key-create', help='Issue a named API key into a new private file')
-    key_create.add_argument('name')
-    key_create.add_argument('--output', type=Path, required=True)
+    key_create.add_argument('name', help='Client name, shown in request logs and queues')
+    key_create.add_argument('--output', type=Path, required=True, help='New key file, e.g. ./private/my-app.key')
     sub.add_parser('client-key-revoke', help='Revoke a named API key').add_argument('name')
     alias_show = sub.add_parser("alias-show", help="Show the stored settings for one alias")
     expert_snapshot = sub.add_parser("expert-snapshot", help="Read expert tiers and observations without loading a model")
@@ -69,19 +73,20 @@ def main(argv=None):
     configurations.add_argument("--model-sha256")
     file_list = sub.add_parser("model-files")
     file_list.add_argument("--node", choices=("primary", "secondary"), default="primary")
-    model_import = sub.add_parser("model-import")
+    model_import = sub.add_parser("model-import", help="Register a GGUF already in models/ and print its SHA-256")
     model_import.add_argument("node", choices=("primary", "secondary"))
-    model_import.add_argument("filename")
+    model_import.add_argument("filename", help="File name inside models/, not a path")
     model_download = sub.add_parser("model-download")
     model_download.add_argument("node", choices=("primary", "secondary"))
     model_download.add_argument("url")
     model_download.add_argument("filename")
     download_status = sub.add_parser("download-status")
     download_status.add_argument("id")
-    config = sub.add_parser("config-save")
+    config = sub.add_parser("config-save", help="Save launch settings for an imported model; prints the configuration id")
     config.add_argument("node", choices=("primary", "secondary"))
-    config.add_argument("model_sha256")
-    config.add_argument("settings_json", type=Path)
+    config.add_argument("model_sha256", help="SHA-256 printed by model-import")
+    config.add_argument("settings_json", type=Path,
+                        help="Launch settings (fields as in config/node.example.json); keep it under private/")
     config_show = sub.add_parser("config-show")
     config_show.add_argument("id", type=int)
     config_revise = sub.add_parser("config-revise", help="Save a revised version of a chat configuration")
@@ -89,11 +94,11 @@ def main(argv=None):
     config_revise.add_argument("changes_json", type=Path, help="JSON object of settings to change; null removes a field")
     config_delete = sub.add_parser("config-delete", help="Delete an untested, unpublished configuration")
     config_delete.add_argument("id", type=int)
-    run = sub.add_parser("benchmark-run")
+    run = sub.add_parser("benchmark-run", help="Measure a configuration; needs no other llama.cpp server running")
     run.add_argument("configuration_id", type=int)
     run.add_argument("kind", choices=("fit", "curve", "full", "parallel"))
     run.add_argument("--options-json", type=Path)
-    run_show = sub.add_parser("benchmark-status")
+    run_show = sub.add_parser("benchmark-status", help="Show a benchmark run's progress, result or error")
     run_show.add_argument("id", type=int)
     run_cancel = sub.add_parser("benchmark-cancel")
     run_cancel.add_argument("id", type=int)
@@ -107,11 +112,12 @@ def main(argv=None):
     image_status.add_argument("id", type=int)
     image_cancel = sub.add_parser("image-benchmark-cancel")
     image_cancel.add_argument("id", type=int)
-    publish = sub.add_parser("publish")
+    publish = sub.add_parser("publish", help="Create or update the deployment and alias for a saved configuration")
     publish.add_argument("configuration_id", type=int)
-    publish.add_argument("alias")
+    publish.add_argument("alias", help="Name applications request, e.g. my-chat")
     publish.add_argument("--description")
-    publish.add_argument("--minimum-context", type=int)
+    publish.add_argument("--minimum-context", type=int,
+                         help="Smallest context the alias guarantees; at most the configuration's context")
     publish.add_argument("--output-limit", type=int)
     publish.add_argument("--thinking-budget-tokens", type=int)
     publish.add_argument("--sprite")
@@ -144,7 +150,7 @@ def main(argv=None):
     alias.add_argument("--speed-source")
     runtime_check = sub.add_parser("runtime-check", help="Verify a local saved runtime installation without loading weights")
     runtime_check.add_argument("profile")
-    profile = sub.add_parser("save-profile")
+    profile = sub.add_parser("save-profile", help="Save launch settings as a named profile")
     profile.add_argument("name")
     profile.add_argument("settings_json", type=Path)
     activate = sub.add_parser("activate-profile")
@@ -154,10 +160,10 @@ def main(argv=None):
     trial.add_argument("deployment")
     trial.add_argument("profile")
     trial.add_argument("--max-tokens", type=int, default=256)
-    register = sub.add_parser("register-deployment")
+    register = sub.add_parser("register-deployment", help="Register a deployment from a saved profile")
     register.add_argument("name")
-    register.add_argument("profile")
-    register.add_argument("resource_group")
+    register.add_argument("profile", help="Name of a profile saved with save-profile, not a file path")
+    register.add_argument("resource_group", help="For example primary-gpu or primary-cpu")
     register.add_argument("--node", choices=("primary", "secondary"), default="primary")
     register.add_argument("--local-port", type=int)
     register.add_argument("--exclusive-node", action="store_true")
@@ -307,6 +313,8 @@ def main(argv=None):
             for service, url in (("control", CONTROL), ("gateway", service_ports.url("gateway")),
                                  ("dashboard", service_ports.url("dashboard")),
                                  ("openchamber", "http://127.0.0.1:3000")):
+                # stdout stays the stable JSON; the checked URLs help when several installations share a machine.
+                print(f"checking {service} at {url}", file=sys.stderr)
                 try:
                     with urllib.request.urlopen(url + "/health", timeout=3) as response:
                         result[service] = response.status == 200

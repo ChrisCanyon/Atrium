@@ -545,6 +545,19 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "shared remote llama key"):
             registry.validate(data)
 
+    def test_register_deployment_names_the_invalid_field(self):
+        cases = (({"name": "Bad Name", "profile": "cpu", "resource_group": "primary-cpu"}, "Deployment name"),
+                 ({"name": "cpu", "profile": "profiles/custom/cpu.json", "resource_group": "primary-cpu"},
+                  "not a file path"),
+                 ({"name": "cpu", "profile": "cpu", "resource_group": "Primary CPU"}, "Resource group"))
+        with patch.object(server.manager, "key", return_value="admin"), \
+             patch.object(server.Handler, "_local_control", return_value=True):
+            for body, message in cases:
+                with self.subTest(message=message):
+                    code, error = self.request("/control/deployment", body, token="Bearer admin")
+                    self.assertEqual(code, 400)
+                    self.assertIn(message, error["error"]["message"])
+
     def test_register_secondary_cpu_uses_independent_tunnel_and_group(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

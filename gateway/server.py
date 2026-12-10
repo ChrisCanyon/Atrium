@@ -506,10 +506,12 @@ class Handler(BaseHTTPRequestHandler):
     def _deployment_register(self, value):
         name, preset, group = value.get("name"), value.get("profile"), value.get("resource_group")
         node = value.get("node", "primary")
-        if (not isinstance(name, str) or not registry.NAME.fullmatch(name) or
-                not isinstance(preset, str) or not registry.NAME.fullmatch(preset) or
-                not isinstance(group, str) or not registry.GROUP.fullmatch(group)):
-            raise ValueError("Invalid deployment name, preset, or resource group")
+        if not isinstance(name, str) or not registry.NAME.fullmatch(name):
+            raise ValueError("Deployment name must be 2-64 lowercase letters, digits or hyphens, starting with a letter")
+        if not isinstance(preset, str) or not registry.NAME.fullmatch(preset):
+            raise ValueError("Profile must be the name of a profile saved with save-profile, not a file path")
+        if not isinstance(group, str) or not registry.GROUP.fullmatch(group):
+            raise ValueError("Resource group must be 2-64 lowercase letters, digits or hyphens")
         profile = registry.ROOT / "profiles/custom" / (preset + ".json")
         if not profile.is_file():
             raise ValueError("Saved profile not found")

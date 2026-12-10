@@ -1,5 +1,7 @@
 """Background model downloads with progress visible to dashboard and CLI."""
 
+import json
+import sys
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -34,6 +36,8 @@ def _run(job_id, node, url, name):
     except BaseException as error:
         with LOCK:
             JOBS[job_id].update(state="failed", error=str(error))
+        print(json.dumps({"event": "model_download_failed", "job_id": job_id, "node": node, "file": name,
+                          "error": str(error)}), file=sys.stderr, flush=True)
 
 
 def get(job_id):
