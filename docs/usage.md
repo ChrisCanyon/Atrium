@@ -62,8 +62,9 @@ expert placement and other llama.cpp options, and keeps every tested version.
   fit and smallest failure are within 8,192 tokens.
 - **curve**, **full** and **parallel** measure prefill and generation speed with
   a growing cached conversation or several active slots.
-- **publish** creates or updates the deployment and alias from a tested
-  configuration.
+- **publish** creates or updates the deployment and alias from a saved
+  configuration. It does not require a passing benchmark; run `fit` first
+  where the machine allows it.
 
 ```powershell
 ./scripts/cluster-admin.ps1 model-files --node primary

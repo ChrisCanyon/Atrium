@@ -25,7 +25,7 @@ Initialization creates ignored `config.json` with a unique local node identity a
 ./scripts/start-dashboard.ps1
 ```
 
-Open `http://127.0.0.1:8020`. Inference listens at `http://127.0.0.1:8021/v1`; the authenticated local operator service uses port 8022. Import a supported model and save settings matching its installed runtime, then test and publish an alias:
+Open `http://127.0.0.1:8020` (the start scripts print the actual URLs). Inference listens at `http://127.0.0.1:8021/v1`; the authenticated local operator service uses port 8022. Import a supported model and save settings matching its installed runtime, then test and publish an alias:
 
 ```powershell
 ./scripts/cluster-admin.ps1 model-import primary model.gguf

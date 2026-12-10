@@ -3,7 +3,7 @@ $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'python-common.ps1')
 $ports = Get-ServicePorts -Root $root
 $pidFile = Join-Path $root 'state/gallery.pid'
-if (!(Test-Path $pidFile)) { exit 0 }
+if (!(Test-Path $pidFile)) { Write-Output 'Dashboard is not running.'; exit 0 }
 $process = Get-Process -Id ([int](Get-Content $pidFile)) -ErrorAction SilentlyContinue
 if ($process) {
     $command = Get-CimInstance Win32_Process -Filter "ProcessId=$($process.Id)" -ErrorAction SilentlyContinue
@@ -16,3 +16,4 @@ if ($process) {
     $null = $process.WaitForExit(5000)
 }
 Remove-Item -LiteralPath $pidFile
+Write-Output 'Dashboard stopped.'

@@ -1,3 +1,4 @@
+import io
 import json
 import struct
 import tempfile
@@ -6,6 +7,7 @@ import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from contextlib import redirect_stderr
 from unittest.mock import patch
 
 from control import benchmark, gguf, image_jobs, jobs, server, store
@@ -223,6 +225,23 @@ class ControlStoreTest(unittest.TestCase):
         self.assertEqual(updates[-1]["state"], "done")
         self.assertEqual(updates[-1]["result"]["restored_deployments"], [])
         self.assertIsInstance(updates[-1]["result"]["release_seconds"], float)
+
+
+    def test_failed_benchmark_writes_one_structured_log_line(self):
+        def gateway(action, body):
+            return {"unloaded": []} if action == "lab-acquire" else {"restored": []}
+
+        stderr = io.StringIO()
+        with patch.object(jobs, "gateway", side_effect=gateway), \
+             patch.object(jobs.store, "update_run"), \
+             patch.object(jobs.benchmark, "execute", side_effect=RuntimeError("server did not load")), \
+             redirect_stderr(stderr):
+            jobs._run(98766, {"node": "primary", "settings": {}}, "fit", {}, threading.Event())
+
+        lines = stderr.getvalue().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(json.loads(lines[0]), {"event": "benchmark_failed", "run_id": 98766, "kind": "fit",
+                                                "node": "primary", "error": "server did not load"})
 
 
 class GGUFTest(unittest.TestCase):
