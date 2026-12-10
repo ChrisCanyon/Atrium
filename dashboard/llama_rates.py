@@ -5,7 +5,7 @@ import threading
 import time
 import urllib.request
 
-from gateway import manager, registry
+from gateway import manager, registry, service_ports
 from gateway.runtime_adapters import profile_settings
 from cluster_probe import slot_snapshot
 
@@ -74,7 +74,7 @@ def snapshot(rows):
         models = {}
         deployments = registry.load()["deployments"]
         try:
-            completed = _get("http://127.0.0.1:8021/internal/control/request-metrics",
+            completed = _get(service_ports.url("gateway") + "/internal/control/request-metrics",
                              manager.key(manager.ADMIN_KEY))["completed"]
         except (OSError, ValueError, KeyError):
             completed = []

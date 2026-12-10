@@ -10,10 +10,11 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from gateway import manager, nodes, registry
+from gateway import manager, nodes, registry, service_ports
 from . import catalog, downloads, image_jobs, jobs, store
 
-HOST, PORT = "127.0.0.1", 8022
+HOST, PORT = service_ports.HOST, service_ports.load()["control"]
+GATEWAY = service_ports.url("gateway")
 MAX_BODY = 3 * 1024 * 1024
 
 
@@ -189,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
     def _authorized(self):
         if self.client_address[0] != "127.0.0.1":
             return False
-        if self.headers.get("Host", "").lower() not in ("127.0.0.1:8022", "localhost:8022"):
+        if self.headers.get("Host", "").lower() not in service_ports.loopback_hosts(PORT):
             return False
         expected = "Bearer " + manager.key(manager.ADMIN_KEY)
         return hmac.compare_digest(self.headers.get("Authorization", ""), expected)
@@ -208,7 +209,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _gateway(self, method, path, body=None):
         request = urllib.request.Request(
-            "http://127.0.0.1:8021/internal" + path,
+            GATEWAY + "/internal" + path,
             data=json.dumps(body).encode() if body is not None else None,
             method=method,
             headers={"Authorization": "Bearer " + manager.key(manager.ADMIN_KEY),

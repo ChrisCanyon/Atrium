@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import registry
+from . import registry, service_ports
 
 
 TEMPLATE = registry.ROOT / "config/openchamber/opencode.json"
@@ -15,6 +15,7 @@ def render(routes=None):
     routes = routes or registry.load()
     config = json.loads(TEMPLATE.read_text(encoding="utf-8-sig"))
     provider = config["provider"]["atrium"]
+    provider["options"]["baseURL"] = service_ports.url("gateway") + "/v1"
     models = {}
     for alias, mapping in routes["aliases"].items():
         deployment = routes["deployments"][mapping["deployment"]]

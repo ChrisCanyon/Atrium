@@ -10,8 +10,9 @@ See the [step-by-step install guide](docs/install.md) and [usage reference](docs
 
 Prerequisites: Windows, Git and Python 3.12+. Install the driver/runtime required by your chosen backend separately. Node.js is required only for optional OpenChamber; SSH is required only for a remote node.
 
+See the [step-by-step install guide](docs/install.md) for the full sequence, runtime downloads and port settings.
+
 ```powershell
-git submodule update --init client
 ./scripts/setup-python.ps1
 ./.venv-cluster/Scripts/python.exe ./scripts/initialize-gateway.py
 ```
@@ -24,7 +25,7 @@ Initialization creates ignored `config.json` with a unique local node identity a
 ./scripts/start-dashboard.ps1
 ```
 
-Open `http://127.0.0.1:8020`. Inference listens at `http://127.0.0.1:8021/v1`; the authenticated local operator service uses port 8022. Import a supported model and save settings matching its installed runtime, then test and publish an alias:
+Open `http://127.0.0.1:8020`. Inference listens at `http://127.0.0.1:8021/v1`; the authenticated local operator service uses port 8022. Set `service_ports` in `config.json` to change them. Import a supported model and save settings matching its installed runtime, then test and publish an alias:
 
 ```powershell
 ./scripts/cluster-admin.ps1 model-import primary model.gguf

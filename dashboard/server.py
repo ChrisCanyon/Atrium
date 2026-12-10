@@ -7,13 +7,16 @@ import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from gateway import service_ports
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
-HOST = "127.0.0.1"
-PORT = 8020
-ALLOWED_HOSTS = {"127.0.0.1:8020", "localhost:8020"}
-ALLOWED_ORIGINS = {"http://127.0.0.1:8020", "http://localhost:8020"}
+HOST, PORT = service_ports.HOST, service_ports.load()["dashboard"]
+CONTROL = service_ports.url("control")
+LOOPBACK_HOSTS = service_ports.loopback_hosts(PORT)
+ALLOWED_HOSTS = set(LOOPBACK_HOSTS)
+ALLOWED_ORIGINS = {"http://" + host for host in LOOPBACK_HOSTS}
 
 try:
     remote = json.loads((ROOT / "state/gallery-remote-access.json").read_text(encoding="utf-8"))
@@ -301,7 +304,7 @@ class Handler(BaseHTTPRequestHandler):
         host = (self.headers.get("Host") or "").strip().lower()
         if self.client_address[0] != "127.0.0.1" or host not in ALLOWED_HOSTS:
             return False
-        if host in ("127.0.0.1:8020", "localhost:8020"):
+        if host in LOOPBACK_HOSTS:
             expected_origin = "http://" + host
         else:
             # The configured private HTTPS proxy connects to this loopback listener.
@@ -310,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _gateway(self, method, path, body=None):
         from gateway.manager import key, ADMIN_KEY
-        request = urllib.request.Request("http://127.0.0.1:8022" + path, data=body,
+        request = urllib.request.Request(CONTROL + path, data=body,
                                          headers={"Authorization": "Bearer " + key(ADMIN_KEY),
                                                   "Content-Type": "application/json"}, method=method)
         try:

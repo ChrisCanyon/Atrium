@@ -12,9 +12,11 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
-from . import manager, registry, request_metrics, request_lifecycle
+from . import manager, registry, request_metrics, request_lifecycle, service_ports
 
-HOST, PORT = "127.0.0.1", 8021
+HOST, PORT = service_ports.HOST, service_ports.load()["gateway"]
+LOCAL_HOSTS = service_ports.loopback_hosts(PORT)
+LOCAL_ORIGINS = {"http://" + host for host in LOCAL_HOSTS}
 MAX_REQUEST = 16 * 1024 * 1024
 MAX_IMAGE_RESPONSE = 128 * 1024 * 1024
 
@@ -77,8 +79,7 @@ class Handler(BaseHTTPRequestHandler):
         host = self.headers.get("Host", "").lower()
         origin = self.headers.get("Origin")
         return (self.client_address[0] == "127.0.0.1" and
-                host in ("127.0.0.1:8021", "localhost:8021") and
-                (origin is None or origin in ("http://127.0.0.1:8021", "http://localhost:8021")))
+                host in LOCAL_HOSTS and (origin is None or origin in LOCAL_ORIGINS))
 
     def _input(self):
         try:

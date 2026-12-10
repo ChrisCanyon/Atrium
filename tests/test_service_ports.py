@@ -1,0 +1,87 @@
+"""Service ports come from one validated per-installation setting."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from gateway import openchamber_config, service_ports
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ServicePortTests(unittest.TestCase):
+    def install(self, settings):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        if settings is not None:
+            (root / "config.json").write_text(json.dumps(settings), encoding="utf-8")
+        return root
+
+    def test_defaults_apply_without_config_or_override(self):
+        self.assertEqual(service_ports.load(self.install(None)), service_ports.DEFAULTS)
+        self.assertEqual(service_ports.load(self.install({"node_id": "a"})), service_ports.DEFAULTS)
+
+    def test_partial_override_keeps_other_defaults(self):
+        root = self.install({"service_ports": {"gateway": 9121}})
+        self.assertEqual(service_ports.load(root), {"dashboard": 8020, "gateway": 9121, "control": 8022})
+        self.assertEqual(service_ports.url("gateway", root), "http://127.0.0.1:9121")
+
+    def test_invalid_settings_fail_closed(self):
+        for value in ({"gateway": "9121"}, {"gateway": True}, {"gateway": 80}, {"gateway": 70000},
+                      {"gatway": 9121}, {"gateway": 8020}, ["gateway"]):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                service_ports.load(self.install({"service_ports": value}))
+
+    def test_cli_prints_ports_for_powershell(self):
+        root = self.install({"service_ports": {"dashboard": 9120, "gateway": 9121, "control": 9122}})
+        result = subprocess.run([sys.executable, str(ROOT / "gateway/service_ports.py"), str(root)],
+                                capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(result.stdout), {"dashboard": 9120, "gateway": 9121, "control": 9122})
+
+    def test_cli_rejects_invalid_ports_with_nonzero_exit(self):
+        root = self.install({"service_ports": {"gateway": 8022}})
+        result = subprocess.run([sys.executable, str(ROOT / "gateway/service_ports.py"), str(root)],
+                                capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("distinct", result.stderr)
+
+    def test_openchamber_points_at_configured_gateway(self):
+        routes = {"aliases": {"chat": {"deployment": "d", "default": True}},
+                  "deployments": {"d": {"kind": "chat", "context": 4096, "manager": "external"}}}
+        with patch.object(service_ports, "url", return_value="http://127.0.0.1:9121"):
+            config = openchamber_config.render(routes)
+        self.assertEqual(config["provider"]["atrium"]["options"]["baseURL"], "http://127.0.0.1:9121/v1")
+
+
+@unittest.skipUnless(os.name == "nt", "Windows launcher helper")
+class PowerShellServicePortTests(unittest.TestCase):
+    def run_helper(self, root):
+        helper = str(ROOT / "scripts/python-common.ps1").replace("'", "''")
+        command = (f". '{helper}'; $ports = Get-ServicePorts -Root '{str(root).replace(chr(39), chr(39) * 2)}' "
+                   f"-Python '{sys.executable}'; $ports.gateway; $ports.control")
+        return subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                              capture_output=True, text=True, timeout=60)
+
+    def test_helper_reads_installation_ports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "config.json").write_text(json.dumps({"service_ports": {"gateway": 9121}}))
+            result = self.run_helper(folder)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.split(), ["9121", "8022"])
+
+    def test_helper_refuses_invalid_ports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "config.json").write_text(json.dumps({"service_ports": {"gateway": "x"}}))
+            result = self.run_helper(folder)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid service_ports", result.stdout + result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
