@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <title>Atrium · Image Lab</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/custom/dashboard-theme.css">
+  <link rel="stylesheet" href="/image-lab.css">
+  <script type="module" src="/image-lab.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◌</span><span>Atrium</span></div>
+      <nav class="page-nav" aria-label="Main navigation">
+        <a href="/">Activity</a><a href="/chat-lab">Chat Lab</a><a href="/image-lab" aria-current="page">Image Lab</a>
+      </nav>
+      <div class="top-actions"><span id="image-connection" class="connection">Connecting…</span></div>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">IMAGE MODEL TESTING</div>
+        <h1>Find the size that fits.</h1>
+        <p>Test a registered image alias through the same client that apps use. Each run records the launch profile, warm request time, generated image, and first failure.</p>
+      </section>
+      <nav class="image-lab-subnav" aria-label="Image Lab sections"><a href="/image-lab" aria-current="page">Benchmarks</a><a href="/image-lab/studio">Studio: generate and edit</a></nav>
+      <div class="image-lab-grid">
+        <section class="section lab-card" aria-labelledby="image-setup-heading">
+          <div class="section-heading"><div><div class="eyebrow">1 · MODEL</div><h2 id="image-setup-heading">Choose a service</h2></div></div>
+          <label>Image alias <select id="image-alias"></select></label>
+          <div id="image-deployment" class="lab-readout"></div>
+          <p class="lab-muted">Register a new image service and alias on the <a href="/models">Models page</a> before testing it here. An alias with multiple deployments cannot be benchmarked because the machine would be ambiguous.</p>
+        </section>
+        <section class="section lab-card" aria-labelledby="image-test-heading">
+          <div class="section-heading"><div><div class="eyebrow">2 · TEST</div><h2 id="image-test-heading">Warm size sweep</h2></div></div>
+          <label>Square image sizes, pixels <input id="image-sizes" value="512,768,1024,1536,2048" spellcheck="false"><small class="lab-muted">Ascending multiples of 64, from 256 to 4096. The first size is generated once to warm the model, then every size is timed.</small></label>
+          <div class="lab-inline"><button id="image-small-preset" type="button">Small preset</button><button id="image-large-preset" type="button">Large preset</button></div>
+          <label>Prompt <textarea id="image-prompt" rows="3">A blue potion bottle on a wooden table, detailed fantasy illustration</textarea></label>
+          <label id="image-enhance-option" class="checkline" hidden><input id="image-enhance-prompt" type="checkbox" checked> Enhance prompt before generating</label>
+          <label>Repetitions per size <input id="image-repetitions" type="number" min="1" max="3" value="1"></label>
+          <label class="checkline"><input id="image-stop-on-failure" type="checkbox" checked> Stop after the first failed image</label>
+          <div class="lab-inline"><button id="image-start" type="button">Start benchmark</button><button id="image-cancel" type="button" hidden>Cancel after current image</button></div>
+          <p class="lab-muted">The test continues if you leave this page. It may load the selected model and replace an idle model on that machine. Timing excludes the warmup load and includes the client request and gateway transfer.</p>
+          <div id="image-feedback" class="lab-muted" role="alert"></div>
+        </section>
+        <section class="section lab-card image-lab-wide" aria-labelledby="image-run-heading">
+          <div class="section-heading"><div><div class="eyebrow">3 · RESULTS</div><h2 id="image-run-heading">Current run</h2></div></div>
+          <div id="image-banner" class="lab-run-banner" role="status"><span class="lab-status-dot"></span><span id="image-state">No test running</span></div>
+          <div id="image-summary" class="lab-readout">Choose an image service to start.</div>
+          <div class="lab-table-wrap"><table><thead><tr><th>Size</th><th>Try</th><th>Client time</th><th>Result</th><th>Image</th></tr></thead><tbody id="image-steps"></tbody></table></div>
+        </section>
+        <section class="section lab-card image-lab-wide" aria-labelledby="image-history-heading">
+          <div class="section-heading"><div><div class="eyebrow">SAVED RUNS</div><h2 id="image-history-heading">Previous tests</h2></div></div>
+          <div id="image-history" class="image-run-history"></div>
+        </section>
+        <section class="section lab-card image-lab-wide" aria-labelledby="image-baseline-heading">
+          <div class="section-heading"><div><div class="eyebrow">RECORDED BEFORE IMAGE LAB</div><h2 id="image-baseline-heading">2060 and 3090 baseline</h2></div></div>
+          <p class="lab-muted">The October 9 manual sweep used the same client path. Its timings include starting a CLI process per request; new Image Lab runs time the client request inside the operator service.</p>
+          <div id="image-baseline" class="lab-table-wrap"></div>
+        </section>
+      </div>
+      <dialog id="image-run-dialog" class="lab-dialog">
+        <div class="lab-dialog-heading"><h2 id="image-dialog-title">Saved test</h2><button id="image-dialog-close" type="button">Close</button></div>
+        <div id="image-dialog-content"></div>
+      </dialog>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/ggml-org/llama.cpp",
+  "commit": "10a60cf303566e10d6a7a2774c17d2085503d87b",
+  "license": "MIT",
+  "components": [
+    "common/chat",
+    "common/parsers",
+    "common/jinja",
+    "llama vocabulary API"
+  ],
+  "upstream_source_changes": true,
+  "role": "Metadata-only chat preparation and response parsing; no model evaluation",
+  "production_status": "Optional metadata helper; activation is installation-specific",
+  "patch_manifest": "patches.json"
+}

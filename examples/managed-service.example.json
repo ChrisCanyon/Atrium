@@ -1,0 +1,12 @@
+{
+  "node_id": "replace-with-configured-node-id",
+  "executable": "C:/example/backend/server.exe",
+  "working_directory": "C:/example/backend",
+  "arguments": [
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8125"
+  ],
+  "port": 8125
+}

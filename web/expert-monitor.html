@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <title>Atrium · Experts</title>
+  <link rel="stylesheet" href="/expert-monitor.css">
+  <script type="module" src="/expert-monitor.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">◌ Atrium</a>
+    <nav aria-label="Main navigation"><a href="/">Activity</a><a href="/chat-lab">Chat Lab</a><a href="/image-lab">Image Lab</a><a href="/expert-monitor" aria-current="page">Experts</a></nav>
+  </header>
+  <main>
+    <div class="heading">
+      <div><div class="eyebrow">LIVE MODEL CACHE</div><h1>Expert placement</h1></div>
+      <div id="status" role="status">Connecting…</div>
+    </div>
+    <p class="explanation">Select a model and layer. Each numbered square is one expert. Color intensity shows recently observed use; the outline shows where its gate, up, and down weights live. Movement is detected in your browser by comparing snapshots.</p>
+    <div class="controls">
+      <label>Model <select id="alias"></select></label>
+      <label>Layer <select id="layer"></select></label>
+      <span id="sample-age">Waiting for a sample</span>
+    </div>
+    <div id="summary" class="summary"></div>
+    <div class="legend" aria-label="Placement legend"><span class="key gpu">GPU</span><span class="key ram">RAM</span><span class="key ssd">SSD</span><span class="key mixed">Mixed roles</span><span class="activity-key">Darker fill = more recent activations</span></div>
+    <div class="layout">
+      <section class="panel">
+        <div class="section-title"><h2>Experts</h2><span id="grid-note"></span></div>
+        <div id="expert-grid" class="expert-grid" aria-label="Expert IDs by tier and activity"></div>
+      </section>
+      <aside class="panel">
+        <h2>Selected expert</h2>
+        <div id="detail" class="detail">Select a square to see its placement.</div>
+        <h2>Recent movement</h2>
+        <p class="hint">Moves are inferred from samples every 500 ms. A move and return between samples may not appear.</p>
+        <ol id="moves" class="moves"></ol>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

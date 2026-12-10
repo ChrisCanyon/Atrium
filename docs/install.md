@@ -1,0 +1,121 @@
+# Install a single machine
+
+This sets up one Windows PC as a complete Atrium node: the control
+service, the inference gateway, and one or more llama.cpp chat models that load
+on demand. A second PC is optional; see [second-pc-setup.md](second-pc-setup.md)
+after this works.
+
+## Requirements
+
+- Windows 10 or 11 with Windows PowerShell 5.1 or PowerShell 7.
+- Python 3.12 or newer from python.org, and Git.
+- An NVIDIA GPU is recommended. CPU-only works but is slow.
+- A llama.cpp release build for your GPU (for example the `win-cuda` zip from
+  the llama.cpp releases page) and at least one chat model in GGUF format.
+
+Run every command from the repository root.
+
+## 1. Clone and install
+
+```powershell
+git clone --recurse-submodules https://github.com/ChrisCanyon/Atrium.git
+cd atrium
+./scripts/setup-python.ps1
+```
+
+`setup-python.ps1` creates `.venv-cluster`, installs the core requirements, and
+installs the `client/` package. It initializes the client submodule if the clone
+skipped it. Speech and audio services need `./scripts/setup-media-services.ps1`
+later; chat does not. That optional path verifies pinned vision, voice and
+transcription assets by size and SHA-256. It builds whisper-server and requires
+CMake plus Visual Studio 2022 C++ build tools. Use `-VerifyOnly` to check already
+installed media assets without downloading, installing packages or building.
+
+## 2. Add the runtime and models
+
+Put `llama-server.exe` and its DLLs in `runtime/`, and your GGUF files in
+`models/`. Both folders are ignored by Git.
+
+Resolved asset paths must remain inside the installation. Links to files outside
+the installation are rejected; links resolving inside it are allowed. If the files
+already live elsewhere on the same drive, create per-file hard links instead of
+copying:
+
+```powershell
+New-Item -ItemType Directory -Force models, runtime | Out-Null
+Get-ChildItem D:\llama.cpp\* -File | ForEach-Object { New-Item -ItemType HardLink -Path "runtime\$($_.Name)" -Target $_.FullName }
+New-Item -ItemType HardLink -Path models\my-model.gguf -Target D:\models\my-model.gguf
+```
+
+## 3. Configure the node
+
+Initialize a unique local configuration, then edit it for your hardware:
+
+```powershell
+./.venv-cluster/Scripts/python.exe ./scripts/initialize-gateway.py
+```
+
+`node_id` names this machine. `model_path` and `runtime_path` are relative to
+the repository. `context_size`, `gpu_layers`, `n_cpu_moe` and `threads` set the
+default launch; Chat Lab saves per-model settings separately, so this file only
+needs to be valid. With only `config.json` present, the gateway runs as a single
+primary node; no observer or secondary configuration is required.
+
+## 4. Start the services
+
+```powershell
+./scripts/start-control.ps1
+./scripts/start-gateway.ps1
+./scripts/cluster-admin.ps1 doctor
+```
+
+The control service listens on `127.0.0.1:8022` and the gateway on
+`127.0.0.1:8021`. No model loads yet. `./scripts/start-atrium.ps1` also requires an installed OpenChamber; it starts
+these plus the dashboard (`http://127.0.0.1:8020/`) and OpenChamber, and
+`./scripts/install-startup.ps1` registers that launcher at logon.
+
+## 5. Import a model and publish an alias
+
+```powershell
+./scripts/cluster-admin.ps1 model-import primary my-model.gguf
+./scripts/cluster-admin.ps1 config-save primary <sha256> ./my-settings.json
+./scripts/cluster-admin.ps1 benchmark-run <configuration-id> fit
+./scripts/cluster-admin.ps1 publish <configuration-id> my-chat --default --minimum-context 32768 --description "My local chat model"
+```
+
+`model-import` prints the file's SHA-256. `my-settings.json` holds the launch
+settings for that model; the fields match `config/node.example.json`, and the
+dashboard's Chat Lab page edits the same settings. The `fit` benchmark searches for an allocation that loads; validate sustained
+inference and occupied-context headroom separately. `publish` creates the
+deployment and the alias applications use.
+
+## 6. Connect an application
+
+Create one key per application. The CLI writes the key to the file and never
+prints it; `private/` is ignored by Git.
+
+```powershell
+./scripts/cluster-admin.ps1 client-key-create my-app --output ./private/my-app.key
+./scripts/atrium.ps1 connect http://127.0.0.1:8021 --key-file ./private/my-app.key
+./scripts/atrium.ps1 inventory
+'Say hello in five words.' | ./scripts/atrium.ps1 chat my-chat -
+```
+
+Other projects install the client with
+`pipx install git+https://github.com/ChrisCanyon/atrium-client.git` and
+use the same `connect` command. Applications can also set `ATRIUM_URL` and
+`ATRIUM_API_KEY_FILE`.
+
+The first request loads the model, which can take a minute or more. After that,
+the model stays loaded until another deployment needs the same GPU.
+
+## Troubleshooting
+
+- **`Profile asset path escapes repo`**: a model or runtime path is a junction
+  or link to outside the repository. Use hard links (step 2).
+- **Empty replies**: the request's output limit is smaller than the alias's
+  thinking budget. Raise `max_tokens` or lower the alias's `--thinking-budget-tokens`.
+- **Very slow generation with GPU memory full**: Windows is paging VRAM into
+  system memory. Lower `context_size` or move MoE experts to the CPU with
+  `n_cpu_moe`; placing weights on the CPU explicitly is much faster than paging.
+- **Logs**: `logs/control.stderr.log` and `logs/gateway.stderr.log`.

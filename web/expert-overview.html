@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <title>Atrium · Expert debug</title>
+  <link rel="stylesheet" href="/expert-overview.css">
+  <script type="module" src="/expert-overview.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">◌ Atrium</a>
+    <nav aria-label="Main navigation"><a href="/">Activity</a><a href="/chat-lab">Chat Lab</a><a href="/image-lab">Image Lab</a><a href="/expert-monitor" aria-current="page">Experts</a></nav>
+  </header>
+  <main>
+    <div class="heading"><div><div class="eyebrow">OPTIONAL DEBUG VIEW</div><h1>Expert placement</h1></div><div class="capture-state"><strong id="phase" class="phase-indicator" data-phase="off">Phase: Off</strong><strong id="status" role="status">Off</strong></div></div>
+    <p class="intro">Each layer keeps the same expert positions in all three buckets. Every expert has three narrow weight stripes. A stripe appears in GPU or RAM when cached there; SSD shows what remains uncached. Blue is cold and red is recently active.</p>
+    <div class="controls">
+      <label>Model <select id="alias"></select></label>
+      <label class="switch"><input id="capture" type="checkbox"> Enable debug capture</label>
+      <span id="sample-age">Capture off</span>
+      <a id="detailed-link" href="/expert-debug" hidden>Open detailed view</a>
+    </div>
+    <div id="summary" class="summary"></div>
+    <div class="buckets">
+      <svg class="pipe-network" aria-label="Bidirectional weight movement between storage tiers">
+        <defs><marker id="pipe-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M1 1 L7 4 L1 7 Z"></path></marker></defs>
+        <g id="gpu-ssd" class="pipe"><path></path><text class="pipe-label">SSD ↔ GPU · <tspan data-count>0</tspan></text></g>
+        <g id="gpu-ram" class="pipe"><path></path><text class="pipe-label">RAM ↔ GPU · <tspan data-count>0</tspan></text></g>
+        <g id="ram-ssd" class="pipe"><path></path><text class="pipe-label">SSD ↔ RAM · <tspan data-count>0</tspan></text></g>
+      </svg>
+      <section class="bucket"><div class="bucket-heading"><h2>GPU · VRAM</h2><span id="gpu-count"></span></div><div class="canvas-wrap"><canvas id="gpu-grid" aria-label="GPU expert weight placement"></canvas></div></section>
+      <section class="bucket"><div class="bucket-heading"><h2>RAM · host cache</h2><span id="ram-count"></span></div><div class="canvas-wrap"><canvas id="ram-grid" aria-label="RAM expert weight placement"></canvas></div></section>
+      <section class="bucket"><div class="bucket-heading"><h2>SSD · uncached remainder</h2><span id="ssd-count"></span></div><div class="canvas-wrap"><canvas id="ssd-grid" aria-label="Uncached expert weights"></canvas></div></section>
+    </div>
+    <p class="note">Pipes count tier changes observed between snapshots. Up to 48 representative weight pixels travel to their exact destination cells per snapshot; brief moves between samples may be missed. Placement describes cached weights, not which processor is computing. Capture expires if this page closes.</p>
+  </main>
+</body>
+</html>

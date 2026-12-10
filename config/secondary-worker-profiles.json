@@ -1,0 +1,48 @@
+{
+  "fast-chat": [
+    {
+      "context": 4096,
+      "parallel": 16
+    },
+    {
+      "context": 16384,
+      "parallel": 5
+    },
+    {
+      "context": 32768,
+      "parallel": 4
+    }
+  ],
+  "templates": {
+    "fast-chat": {
+      "model_path": "models/Qwen3.5-4B-Q4_K_M-starter.gguf",
+      "mmproj_path": "models/mmproj-Qwen_Qwen3.5-4B-f16.gguf",
+      "gpu_layers": 99,
+      "threads": 4,
+      "reasoning_budget": 512,
+      "max_tokens": 8192,
+      "kv_use_unified": false,
+      "kv_offload": true,
+      "cache_ram_mb": 0,
+      "ctx_checkpoints": 0
+    },
+    "secondary-reasoning": {
+      "model_path": "models/Qwen_Qwen3.6-35B-A3B-Q4_K_M.gguf",
+      "mmproj_path": "models/mmproj-Qwen_Qwen3.6-35B-A3B-f16.gguf",
+      "gpu_layers": 99,
+      "n_cpu_moe": 40,
+      "threads": 6,
+      "reasoning_budget": -1,
+      "max_tokens": 16384,
+      "parallel": 1,
+      "load_mode": "none",
+      "cache_ram_mb": 0,
+      "ctx_checkpoints": 1,
+      "kv_use_unified": false,
+      "kv_offload": true
+    }
+  },
+  "limits": {
+    "secondary-reasoning": 131072
+  }
+}

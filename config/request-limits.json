@@ -1,0 +1,4 @@
+{
+  "inference_stall_seconds": 300,
+  "progress_poll_seconds": 2
+}

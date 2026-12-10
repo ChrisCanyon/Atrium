@@ -1,0 +1,46 @@
+runtime/
+models/
+logs/
+state/
+profiles/custom/*
+__pycache__/
+.venv-cluster/
+
+.venv/
+.pytest_cache/
+*.pyc
+handoff/
+runtime-2060/
+
+# Generated assets and unreviewed model drafts
+art/
+proposals/
+.env
+.env.*
+*.pem
+*.key
+
+# Private operator configuration
+/custom/
+
+# Operator measurements and local release audits
+/benchmarks/results/
+/artifacts/
+/private/
+*.sqlite3
+*.sqlite3-*
+
+# Created per installation
+/config.json
+
+# Operator-provided model artwork
+/web/sprites/*
+!/web/sprites/README.md
+
+# Operator-created managed-service profiles
+/config/service-profiles/
+/config/image-services/
+
+# Legacy installation tuning is local, not shipped presets
+/profiles/rtx3090/
+/profiles/rtx2060-goblin-throughput.json

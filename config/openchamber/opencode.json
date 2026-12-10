@@ -1,0 +1,112 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "atrium": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Atrium capability routes",
+      "options": {
+        "baseURL": "http://127.0.0.1:8021/v1",
+        "apiKey": "{env:ATRIUM_GATEWAY_KEY}"
+      },
+      "models": {}
+    }
+  },
+  "agent": {},
+  "tools": {
+    "skill": false,
+    "task": false,
+    "subagent": false
+  },
+  "permission": {
+    "read": "allow",
+    "edit": "allow",
+    "bash": "deny",
+    "task": {
+      "*": "deny"
+    },
+    "skill": "deny",
+    "external_directory": "deny"
+  },
+  "permissions": [
+    {
+      "action": "read",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "edit",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "execute",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "skill",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "workspace_delete",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "workspace_move",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "models_inventory",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "media_inventory",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "media_generate",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "media_describe",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "media_read_text",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "media_speak",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "media_transcribe",
+      "resource": "*",
+      "effect": "allow"
+    }
+  ]
+}

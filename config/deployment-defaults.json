@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "primary": {
+    "runtime_path": "runtime/llama-server.exe",
+    "resource_groups": {
+      "gpu": "primary-gpu",
+      "cpu": "primary-cpu"
+    }
+  },
+  "secondary": {
+    "runtime_path": "runtime/llama-server.exe",
+    "resource_groups": {
+      "gpu": "secondary-gpu",
+      "cpu": "secondary-cpu"
+    }
+  }
+}

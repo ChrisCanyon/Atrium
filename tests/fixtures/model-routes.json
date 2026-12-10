@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "aliases": {
+    "wizard": {
+      "deployment": "qwen36-q6-3090",
+      "minimum_context": 8192
+    },
+    "dragon": {
+      "deployment": "vision-chat",
+      "minimum_context": 8192
+    },
+    "sorcerer": {
+      "deployment": "qwen36-q4-2060",
+      "minimum_context": 8192
+    },
+    "goblin": {
+      "deployment": "small-chat",
+      "minimum_context": 8192,
+      "openchamber_tools": false
+    }
+  },
+  "deployments": {
+    "qwen36-q6-3090": {
+      "node": "primary",
+      "model": "synthetic-text-model",
+      "base_url": "http://127.0.0.1:8011",
+      "context": 131072,
+      "manager": "primary",
+      "key_file": "state/test-model-key.txt",
+      "resource_group": "primary-test-gpu"
+    },
+    "vision-chat": {
+      "node": "primary",
+      "model": "synthetic-vision-model",
+      "base_url": "http://127.0.0.1:8130",
+      "context": 65536,
+      "manager": "local",
+      "key_file": "state/model-api-key.txt",
+      "resource_group": "primary-test-gpu",
+      "profile": "profiles/custom/fixture-vision.json"
+    },
+    "qwen36-q4-2060": {
+      "node": "secondary",
+      "model": "Qwen_Qwen3.6-35B-A3B-Q4_K_M",
+      "base_url": "http://127.0.0.1:18011",
+      "context": 131072,
+      "manager": "secondary-secondary-reasoning",
+      "key_file": "state/test-model-key.txt",
+      "resource_group": "secondary-test-gpu",
+      "remote_port": 8011
+    },
+    "small-chat": {
+      "node": "secondary",
+      "model": "synthetic-small-model",
+      "base_url": "http://127.0.0.1:18012",
+      "context": 16384,
+      "manager": "secondary-fast-chat",
+      "key_file": "state/test-model-key.txt",
+      "resource_group": "secondary-test-gpu",
+      "remote_port": 8011
+    }
+  }
+}

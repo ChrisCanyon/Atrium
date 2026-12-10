@@ -1,0 +1,2 @@
+# Preserve patch checksums; a unified diff's blank context line is significant.
+*.patch -text -whitespace

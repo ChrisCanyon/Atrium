@@ -1,0 +1,24 @@
+.studio-grid { display:grid; grid-template-columns:minmax(280px,390px) minmax(0,1fr); gap:18px; padding-bottom:40px; }
+.studio-card,.studio-result { min-width:0; background:#131d26; border:1px solid #2a3a43; border-radius:15px; padding:20px; }
+.studio-card label { display:block; margin:16px 0 7px; font-weight:650; }
+.studio-card select,.studio-card textarea,.studio-card input[type=file] { display:block; width:100%; background:#0b151c; border:1px solid #38515a; border-radius:8px; color:#e5f0ee; padding:10px; font:inherit; }
+.studio-card textarea { resize:vertical; min-height:130px; }
+.studio-card small { display:block; color:#a4b7b8; margin:6px 0; line-height:1.4; }
+.studio-card .studio-check { display:flex; align-items:center; gap:9px; margin-top:18px; }
+.studio-card .studio-check[hidden] { display:none; }
+.studio-tabs { display:flex; gap:6px; }
+.studio-tabs button { flex:1; padding:10px; border:1px solid #38515a; background:#172730; color:#d7e9e6; border-radius:8px; cursor:pointer; }
+.studio-tabs button.selected { background:#24413e; border-color:#75b89c; }
+.studio-action { width:100%; margin-top:20px; padding:12px; background:#9addc3; border:0; border-radius:8px; color:#10251f; font-weight:750; cursor:pointer; }
+.studio-action:disabled { opacity:.55; cursor:wait; }
+#status { min-height:24px; margin-top:12px; color:#a9c9c1; }
+#sourcePreview { display:block; max-width:100%; max-height:210px; margin:10px auto; object-fit:contain; }
+#sourcePreview[hidden] { display:none; }
+.studio-result { min-height:440px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:12px; }
+.studio-spark { font-size:52px; color:#9addc3; }
+.studio-result img { max-width:100%; max-height:75vh; object-fit:contain; border-radius:8px; }
+.studio-result a { color:#9addc3; }
+.studio-result details { width:100%; text-align:left; margin-top:14px; border-top:1px solid #345159; padding-top:14px; }
+.studio-result details summary { cursor:pointer; font-weight:650; }
+.studio-result pre { white-space:pre-wrap; overflow-wrap:anywhere; color:#d7e9e6; font:inherit; line-height:1.5; }
+@media(max-width:760px) { .studio-grid { grid-template-columns:1fr; } .studio-result { min-height:330px; } }

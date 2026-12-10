@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <title>Atrium · Image Studio</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/custom/dashboard-theme.css">
+  <link rel="stylesheet" href="/image-lab.css">
+  <link rel="stylesheet" href="/image-studio.css">
+  <script type="module" src="/image-studio.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◌</span><span>Atrium</span></div>
+      <nav class="page-nav" aria-label="Main navigation">
+        <a href="/">Activity</a><a href="/chat-lab">Chat Lab</a><a href="/image-lab" aria-current="page">Image Lab</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">IMAGE LAB · STUDIO</div>
+        <h1>Make something.</h1>
+        <p>Generate or edit an image through a registered alias. The prompt enhancer's rewritten text appears with the result when the model provides it.</p>
+      </section>
+      <nav class="image-lab-subnav" aria-label="Image Lab sections"><a href="/image-lab">Benchmarks</a><a href="/image-lab/studio" aria-current="page">Studio: generate and edit</a></nav>
+      <div class="studio-grid">
+        <section class="section studio-card" aria-label="Image controls">
+          <div class="studio-tabs"><button id="createTab" type="button" class="selected">Text to image</button><button id="editTab" type="button">Edit image</button></div>
+          <label for="model">Image alias</label><select id="model"></select><small id="modelNote"></small>
+          <div id="uploadBlock" hidden><label for="source">Image to edit</label><input id="source" type="file" accept="image/png,image/jpeg,image/webp"><img id="sourcePreview" alt="Uploaded image preview" hidden><small>PNG, JPEG, or WebP · up to 10 MiB</small></div>
+          <label for="prompt">Prompt</label><textarea id="prompt" rows="6" placeholder="Describe your image. For edits, say what should change and what should stay."></textarea>
+          <label for="size">Output size</label><select id="size"><option value="1024x1024">1024 × 1024</option><option value="1536x1024">1536 × 1024</option><option value="1024x1536">1024 × 1536</option><option value="2048x2048">2048 × 2048</option></select><small id="sizeNote"></small>
+          <label id="enhanceOption" class="studio-check" hidden><input id="enhancePrompt" type="checkbox" checked> Enhance prompt before generating</label>
+          <button id="submit" class="studio-action" type="button">Generate image</button><div id="status" role="status">Loading image aliases…</div>
+        </section>
+        <section class="section studio-result" id="resultPanel" aria-label="Image result">
+          <div id="placeholder"><div class="studio-spark">✦</div><h2>Your image appears here</h2><p>Choose an alias and enter a prompt to begin.</p></div>
+          <img id="resultImage" alt="Generated result" hidden>
+          <a id="download" hidden download="atrium-image.png">Download PNG</a>
+          <details id="enhancedBlock" hidden><summary>Prompt sent to image model</summary><pre id="enhancedPrompt"></pre></details>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

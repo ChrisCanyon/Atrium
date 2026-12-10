@@ -1,0 +1,3 @@
+# Core gateway, control, benchmark and telemetry dependencies.
+psutil==7.2.2
+requests==2.34.2

@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/pboettch/json-schema-validator",
+  "commit": "c780404a84dd9ba978ba26bc58d17cb43fa7bc80",
+  "version": "2.4.0",
+  "license": "MIT",
+  "archive_sha256": "5b6ef2fd33c7fbc38fefc851f07281699fc45add5a558c2ac3f24be3e36eb0b6",
+  "dialect": "JSON Schema Draft 7",
+  "source_modified": false
+}

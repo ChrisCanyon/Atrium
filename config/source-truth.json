@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "production_python_modules": {
+    "control": [
+      "__init__.py",
+      "__main__.py",
+      "benchmark.py",
+      "catalog.py",
+      "downloads.py",
+      "gguf.py",
+      "image_jobs.py",
+      "jobs.py",
+      "questwend_benchmark.py",
+      "replica_files.py",
+      "replicas.py",
+      "server.py",
+      "store.py",
+      "weight_scheduler.py"
+    ],
+    "dashboard": [
+      "__init__.py",
+      "__main__.py",
+      "hardware.py",
+      "image_service.py",
+      "image_studio.py",
+      "inventory.py",
+      "live.py",
+      "llama_rates.py",
+      "server.py",
+      "sessions.py",
+      "token_history.py",
+      "workspace.py"
+    ],
+    "gateway": [
+      "__init__.py",
+      "__main__.py",
+      "activations.py",
+      "admission.py",
+      "client_keys.py",
+      "deployment_adapters.py",
+      "diagnostics.py",
+      "expert_debug.py",
+      "expert_monitor.py",
+      "image_process.py",
+      "load_times.py",
+      "manager.py",
+      "media.py",
+      "nodes.py",
+      "openchamber_config.py",
+      "openchamber_reload.py",
+      "profile_test.py",
+      "questwend_profile.py",
+      "registry.py",
+      "remote.py",
+      "request_lifecycle.py",
+      "request_metrics.py",
+      "request_queue.py",
+      "runtime.py",
+      "runtime_adapters.py",
+      "server.py",
+      "service_adapters.py",
+      "worker_profiles.py"
+    ],
+    "runtime_maintenance": [
+      "__init__.py",
+      "__main__.py",
+      "catalog.py",
+      "chat_helper.py",
+      "process_memory.py"
+    ]
+  },
+  "root_python_modules": [
+    "cluster_observer.py",
+    "cluster_probe.py",
+    "node_inventory.py"
+  ],
+  "integration_directories": [
+    "llama-chat"
+  ],
+  "openchamber_plugin_files": [
+    "media.js",
+    "routing-guard.js",
+    "workspace-files.js"
+  ],
+  "retired_paths": [
+    ".opencode/plugins/local-workers.js",
+    "config/openchamber/plugins/workers.js",
+    "config/openchamber/agents/tools-wedding.md",
+    "config/openchamber/agents/tools-wedding-worker.md",
+    "config/openchamber/plugins/gmail-read-status.js",
+    "config/openchamber/plugins/work-queue.js",
+    "scripts/configure-openchamber-gmail.ps1",
+    "scripts/openchamber-queue.py",
+    "tests/test_openchamber_gmail.py",
+    "tests/test_gmail_read_status.mjs",
+    "tests/test_openchamber_queue.py",
+    "tests/test_work_queue_plugin.mjs",
+    "docs/openchamber-gmail.md",
+    "docs/serial-work-queues.md",
+    "integrations/local",
+    "integrations/upstream",
+    "integrations/questwend-cold-prime",
+    "integrations/questwend-static-prefill",
+    "integrations/features.json",
+    "docs/questwend-cold-start.md",
+    "profiles/rtx3090",
+    "profiles/rtx2060-goblin-throughput.json",
+    "manifests/treant-label-20261028.json",
+    "scripts/benchmarks/nolima-managed-orchestrate.py",
+    "scripts/benchmarks/nolima-managed-queue.py",
+    "scripts/benchmarks/nolima-one-hour-check.py",
+    "scripts/benchmarks/nolima-orchestrate.py",
+    "scripts/benchmarks/nolima-report.py",
+    "scripts/benchmarks/nolima-subset.py",
+    "scripts/benchmarks/export-all-runs.py",
+    "scripts/benchmarks/roleplay-dialogue.py",
+    "scripts/npc_dialogue.py"
+  ],
+  "retired_chat_tool_names": [
+    "worker_ensure",
+    "worker_status",
+    "worker_release"
+  ],
+  "openchamber_agent_files": [
+    "tools-chat.md",
+    "tools-coding.md",
+    "tools-explore.md",
+    "tools-media.md",
+    "tools-research.md",
+    "tools-worker.md"
+  ],
+  "external_components": {
+    "atrium-harness": "https://github.com/ChrisCanyon/atrium-harness",
+    "atrium-runtime-lab": "https://github.com/ChrisCanyon/atrium-runtime-lab"
+  }
+}

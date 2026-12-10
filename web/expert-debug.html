@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atrium · Detailed expert debug</title>
+  <link rel="stylesheet" href="/expert-overview.css">
+  <link rel="stylesheet" href="/expert-debug.css">
+  <script type="module" src="/expert-overview.js"></script>
+  <script type="module" src="/expert-debug.js"></script>
+</head>
+<body data-detail="true">
+  <header class="topbar"><a class="brand" href="/">◌ Atrium</a><nav><a href="/expert-monitor">Expert overview</a><a href="/expert-debug" aria-current="page">Detailed replay</a></nav></header>
+  <main>
+    <div class="heading"><div><div class="eyebrow">DETAILED DEBUG VIEW</div><h1>Layer activity</h1></div><div class="capture-state"><strong id="phase" class="phase-indicator" data-phase="off">Phase: Off</strong><strong id="status">Off</strong></div></div>
+    <p class="intro">Each model pass moves through layers in order, then the next token or speculative verification starts again at layer 1. Prefill combines selections from many tokens, so it can light most experts in a layer even though each token selects only a few. Bright marks show selections for the replayed event.</p>
+    <div class="controls"><label>Model <select id="alias"></select></label><label class="switch"><input id="capture" type="checkbox"> Record detailed events</label><span id="sample-age">Capture off</span><a id="detailed-link" href="/expert-debug" hidden></a></div>
+    <div id="summary" class="summary"></div>
+    <section class="bucket">
+      <div class="bucket-heading"><h2>Executed layer path</h2><span id="event-status">Waiting for capture</span></div>
+      <div class="replay-controls"><button id="pause" type="button">Pause replay</button><button id="next-layer" type="button">Next layer</button><button id="catch-up" type="button">Catch up</button><label>Replay speed <input id="speed" type="range" min="1" max="8000" value="45"><output id="speed-value">45 events/s</output></label><span id="event-count"></span></div>
+      <div id="pass-status" class="pass-status">Waiting for a model pass</div>
+      <div class="execution-status"><span id="gpu-work">GPU graph idle</span><span id="cpu-work">CPU idle</span><span id="scratch-work">GPU scratch empty</span></div>
+      <div class="canvas-wrap"><canvas id="layer-map" aria-label="Layer activity, recent heat, and weight placement"></canvas></div>
+      <div class="scratch-heading"><h3>Temporary GPU pass through</h3><span id="scratch-source">No active scratch copy</span></div>
+      <div class="canvas-wrap"><canvas id="scratch-map" aria-label="Temporary GPU expert slots for the current layer"></canvas></div>
+      <p class="note">Outline: cyan retained GPU, amber RAM, gray SSD, purple mixed. Gold top mark: selected. Cyan bottom mark: GPU graph in flight. Orange bottom mark: CPU execution. The scratch strip shows temporary GPU copies separately from retained placement; blue came from SSD and amber from RAM. GPU spans include graph submission and synchronization, not individual CUDA kernel timestamps. Replay starts slowly enough to see layer order. Catch up processes events quickly and can skip visible frames, even when the recorded order is correct. Captured gaps are reported.</p>
+    </section>
+    <details><summary>GPU, RAM, and SSD placement grids</summary>
+      <div class="buckets">
+        <svg class="pipe-network" aria-label="Bidirectional weight movement between storage tiers">
+          <defs><marker id="pipe-arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse"><path d="M1 1 L7 4 L1 7 Z"></path></marker></defs>
+          <g id="gpu-ssd" class="pipe"><path></path><text class="pipe-label">SSD ↔ GPU · <tspan data-count>0</tspan></text></g>
+          <g id="gpu-ram" class="pipe"><path></path><text class="pipe-label">RAM ↔ GPU · <tspan data-count>0</tspan></text></g>
+          <g id="ram-ssd" class="pipe"><path></path><text class="pipe-label">SSD ↔ RAM · <tspan data-count>0</tspan></text></g>
+        </svg>
+        <section class="bucket"><div class="bucket-heading"><h2>GPU · VRAM</h2><span id="gpu-count"></span></div><div class="canvas-wrap"><canvas id="gpu-grid"></canvas></div></section>
+        <section class="bucket"><div class="bucket-heading"><h2>RAM · host cache</h2><span id="ram-count"></span></div><div class="canvas-wrap"><canvas id="ram-grid"></canvas></div></section>
+        <section class="bucket"><div class="bucket-heading"><h2>SSD · uncached remainder</h2><span id="ssd-count"></span></div><div class="canvas-wrap"><canvas id="ssd-grid"></canvas></div></section>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

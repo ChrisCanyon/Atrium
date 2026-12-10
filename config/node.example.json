@@ -1,0 +1,19 @@
+{
+  "node_id": "replace-on-initialization",
+  "agent_id": "primary",
+  "model": "unconfigured",
+  "model_path": "models/model.gguf",
+  "runtime_path": "runtime/llama-server.exe",
+  "host": "127.0.0.1",
+  "port": 8011,
+  "context_size": 8192,
+  "gpu_layers": 0,
+  "parallel": 1,
+  "threads": 4,
+  "load_mode": "none",
+  "cache_ram_mb": 0,
+  "timeout_seconds": 1800,
+  "max_tokens": 2048,
+  "temperature": 0.6,
+  "reasoning_budget": -1
+}

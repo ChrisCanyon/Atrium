@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    {
+      "id": "replace-with-primary-node-id",
+      "label": "Primary",
+      "territory": "fortress",
+      "config": "config.json"
+    },
+    {
+      "id": "replace-with-secondary-node-id",
+      "label": "Secondary",
+      "territory": "forest",
+      "config": "state/node-config.json",
+      "ssh": {
+        "host": "replace-with-private-node-address",
+        "user": "replace-with-user",
+        "key": "C:/example/ssh/node-key",
+        "root": "C:/workspace/atrium"
+      }
+    }
+  ]
+}

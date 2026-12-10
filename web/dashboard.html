@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1017">
+  <title>Atrium · Activity</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/custom/dashboard-theme.css">
+  <script type="module" src="/dashboard.js"></script>
+  <link rel="stylesheet" href="/workspace.css">
+  <script type="module" src="/workspace.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">◌</span><span>Atrium</span></div>
+      <nav class="page-nav" aria-label="Main navigation"><a href="/" aria-current="page">Activity</a><a href="/chat-lab">Chat Lab</a><a href="/image-lab">Image Lab</a><a href="/expert-monitor">Experts</a></nav>
+      <div class="top-actions"><span id="connection" class="connection">Connecting…</span><label class="refresh-control" for="refresh-interval" title="Refreshes live model rates. The runtime reports new rate samples at its own pace; machine and session details refresh every five seconds.">Live rates <select id="refresh-interval" aria-label="Live model rate refresh interval"><option value="100">100 ms</option><option value="250">250 ms</option><option value="500">500 ms</option><option value="1000" selected>1 s</option><option value="2000">2 s</option><option value="5000">5 s</option></select></label><button id="refresh" type="button">Refresh</button></div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow">OPENCHAMBER ACTIVITY</div>
+        <h1 id="page-title">See the work as it happens.</h1>
+        <p>Sessions and subagents come from OpenChamber. Model and machine health come from the two local computers.</p>
+        <div class="summary-strip" id="summary-strip" aria-live="polite"></div>
+      </section>
+
+      <section id="request-health" class="request-health" aria-live="polite" hidden></section>
+      <div class="layout">
+        <div class="main-column">
+          <section class="section workspace-section" aria-labelledby="workspace-heading">
+            <div class="section-heading"><div><div class="eyebrow">CURRENT TASK</div><h2 id="workspace-heading">Agent workspace</h2></div>
+              <div class="workspace-actions"><span id="workspace-updated" class="workspace-updated">Connecting…</span><button id="workspace-expand" type="button" hidden>Expand</button></div>
+            </div>
+            <p id="workspace-empty" class="workspace-empty">No live workspace published yet.</p>
+            <div id="workspace-view"><iframe id="workspace-frame" class="workspace-frame" title="Live agent workspace" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe></div>
+          </section>
+          <dialog id="workspace-dialog" class="workspace-dialog">
+            <div class="workspace-dialog-heading"><h2>Agent workspace</h2><button id="workspace-close" type="button">Close</button></div>
+            <div id="workspace-expanded-view"></div>
+          </dialog>
+          <section class="section" aria-labelledby="active-heading">
+            <div class="section-heading"><div><div class="eyebrow">LIVE</div><h2 id="active-heading">Active work</h2></div><span id="active-count" class="count"></span></div>
+            <div id="active-list" class="stack" aria-live="polite"></div>
+          </section>
+          <section class="section" aria-labelledby="recent-heading">
+            <div class="section-heading"><div><div class="eyebrow">HISTORY</div><h2 id="recent-heading">Recent sessions</h2></div><span class="section-note">OpenChamber / OpenCode</span></div>
+            <div id="recent-list" class="stack compact"></div>
+          </section>
+        </div>
+        <aside class="side-column" aria-labelledby="workers-heading">
+          <section class="section">
+            <div class="section-heading"><div><div class="eyebrow">LOCAL COMPUTE</div><h2 id="workers-heading">Workers</h2></div></div>
+            <div id="worker-list" class="stack"></div>
+            <p class="aside-note">GPU activity is NVIDIA’s sampled busy time, not a percentage of peak compute. A loaded model can hold GPU memory while idle. Image services and chat models appear from the central registry. Inference is attributed when a matching OpenChamber session is active.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer>Load and unload models from each worker’s model list. <a href="/models">Advanced model settings</a> · The agent workspace shows our current task.</footer>
+  </div>
+</body>
+</html>

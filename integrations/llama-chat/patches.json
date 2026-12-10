@@ -1,0 +1,13 @@
+{
+  "base_commit": "10a60cf303566e10d6a7a2774c17d2085503d87b",
+  "patches": [
+    {
+      "path": "patches/0001-qwen-optional-argument-order.patch",
+      "sha256": "b4c0f718411767a251d034a44f4fa7b74e28a0131fe6011948d1e0d60ab78a29",
+      "purpose": "Accept optional Qwen XML arguments before and between required arguments, using the existing upstream PEG combinators.",
+      "files": {
+        "common/parsers/qwen3-coder.cpp": "098c6eb63dd8c09addb719009783f655fc2192dcc9b201dd002c009ff7d484de"
+      }
+    }
+  ]
+}

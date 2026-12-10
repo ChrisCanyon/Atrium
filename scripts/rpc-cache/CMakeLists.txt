@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+project(atrium_rpc_cache LANGUAGES CXX)
+add_executable(seed_rpc_cache seed_rpc_cache.cpp)
+target_compile_features(seed_rpc_cache PRIVATE cxx_std_17)
+if(MSVC)
+    target_compile_options(seed_rpc_cache PRIVATE /O2)
+    set_property(TARGET seed_rpc_cache PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
