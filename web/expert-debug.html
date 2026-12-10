@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Atrium · Detailed expert debug</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/brand.css">
   <link rel="stylesheet" href="/expert-overview.css">
   <link rel="stylesheet" href="/expert-debug.css">
   <script type="module" src="/expert-overview.js"></script>
   <script type="module" src="/expert-debug.js"></script>
 </head>
 <body data-detail="true">
-  <header class="topbar"><a class="brand" href="/">◌ Atrium</a><nav><a href="/expert-monitor">Expert overview</a><a href="/expert-debug" aria-current="page">Detailed replay</a></nav></header>
+  <header class="topbar"><a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="/atrium-mark.svg#mark"/></svg><span class="brand-name">atrium</span></a><nav><a href="/expert-monitor">Expert overview</a><a href="/expert-debug" aria-current="page">Detailed replay</a></nav></header>
   <main>
     <div class="heading"><div><div class="eyebrow">DETAILED DEBUG VIEW</div><h1>Layer activity</h1></div><div class="capture-state"><strong id="phase" class="phase-indicator" data-phase="off">Phase: Off</strong><strong id="status">Off</strong></div></div>
     <p class="intro">Each model pass moves through layers in order, then the next token or speculative verification starts again at layer 1. Prefill combines selections from many tokens, so it can light most experts in a layer even though each token selects only a few. Bright marks show selections for the replayed event.</p>

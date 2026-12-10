@@ -1,3 +1,5 @@
+<img src="web/atrium-mark.svg" width="56" alt="" align="left">
+
 # Atrium
 
 A local inference gateway and dashboard for models sharing limited compute. Applications request stable aliases; the gateway resolves the configured node, queues requests, loads or unloads services, and reports progress. Moving an alias between configured nodes does not require changing its consumers.
