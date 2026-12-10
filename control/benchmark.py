@@ -346,7 +346,7 @@ def _next_fit_context(success, failure, minimum):
 
 def check_no_other_server():
     """Windows can retain an exited process entry until its handles close."""
-    for process in psutil.process_iter(["name"]):
+    for process in psutil.process_iter(["name", "exe"]):
         if (process.info.get("name") or "").lower() != "llama-server.exe":
             continue
         try:
@@ -354,7 +354,10 @@ def check_no_other_server():
         except psutil.NoSuchProcess:
             continue
         except psutil.TimeoutExpired:
-            raise RuntimeError("Another llama.cpp server is still running on this node")
+            raise RuntimeError(
+                f"Another llama.cpp server is still running on this machine (PID {process.pid}, "
+                f"{process.info.get('exe') or 'path unavailable'}). Benchmarks need the machine to "
+                "themselves; unload it first, even if it belongs to another installation.")
 
 
 def execute(settings, kind, options, emit, cancel, root, *, server_factory=None, prompt_builder=None):

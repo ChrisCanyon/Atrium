@@ -2,11 +2,12 @@
 import json
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from gateway import openchamber_config, service_ports
 
@@ -29,7 +30,8 @@ class ServicePortTests(unittest.TestCase):
 
     def test_partial_override_keeps_other_defaults(self):
         root = self.install({"service_ports": {"gateway": 9121}})
-        self.assertEqual(service_ports.load(root), {"dashboard": 8020, "gateway": 9121, "control": 8022})
+        self.assertEqual(service_ports.load(root), {"dashboard": 8020, "gateway": 9121, "control": 8022,
+                                                   "model_base": 8200})
         self.assertEqual(service_ports.url("gateway", root), "http://127.0.0.1:9121")
 
     def test_invalid_settings_fail_closed(self):
@@ -39,10 +41,11 @@ class ServicePortTests(unittest.TestCase):
                 service_ports.load(self.install({"service_ports": value}))
 
     def test_cli_prints_ports_for_powershell(self):
-        root = self.install({"service_ports": {"dashboard": 9120, "gateway": 9121, "control": 9122}})
+        ports = {"dashboard": 9120, "gateway": 9121, "control": 9122, "model_base": 9200}
+        root = self.install({"service_ports": ports})
         result = subprocess.run([sys.executable, str(ROOT / "gateway/service_ports.py"), str(root)],
                                 capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(result.stdout), {"dashboard": 9120, "gateway": 9121, "control": 9122})
+        self.assertEqual(json.loads(result.stdout), ports)
 
     def test_cli_rejects_invalid_ports_with_nonzero_exit(self):
         root = self.install({"service_ports": {"gateway": 8022}})
@@ -57,6 +60,60 @@ class ServicePortTests(unittest.TestCase):
         with patch.object(service_ports, "url", return_value="http://127.0.0.1:9121"):
             config = openchamber_config.render(routes)
         self.assertEqual(config["provider"]["atrium"]["options"]["baseURL"], "http://127.0.0.1:9121/v1")
+
+
+class ModelPortTests(unittest.TestCase):
+    def profile(self, ports, configuration_id=1, **settings):
+        from control import server
+        configuration = {"id": configuration_id, "node": "primary",
+                         "settings": {"model_path": "models/test.gguf", "runtime_path": "runtime/llama-server.exe", **settings}}
+        with patch.object(service_ports, "load", return_value=ports), \
+             patch.object(server.nodes, "identity", return_value="node"):
+            return server._profile(configuration)[1]
+
+    def test_model_port_follows_installation_base(self):
+        ports = dict(service_ports.DEFAULTS, model_base=9200)
+        self.assertEqual(self.profile(ports, 3)["port"], 9203)
+
+    def test_model_port_ignores_requested_port_in_settings(self):
+        self.assertEqual(self.profile(service_ports.DEFAULTS, 1, port=9011)["port"], 8201)
+
+    def test_model_port_refuses_service_port_collision(self):
+        ports = dict(service_ports.DEFAULTS, model_base=8000)
+        with self.assertRaisesRegex(ValueError, "model_base"):
+            self.profile(ports, 21)
+
+
+class ModelStartPortTests(unittest.TestCase):
+    def start(self, port):
+        """Start a local deployment whose saved profile uses this port; return the launcher mock."""
+        from gateway import deployment_adapters
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        (root / "profile.json").write_text(json.dumps({"model": "test", "port": port}), encoding="utf-8")
+        launcher = Mock()
+        context = deployment_adapters.Context(root, launcher, Mock(return_value="profile.json"),
+                                              Mock(), Mock(return_value={}))
+        self.launcher = launcher
+        deployment_adapters.LocalProcess().start("test", {"manager": "local", "model": "test"}, context)
+
+    def test_occupied_model_port_is_refused_before_launch(self):
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            port = listener.getsockname()[1]
+            with self.assertRaisesRegex(RuntimeError, f"Model port {port} is already in use by PID {os.getpid()}"):
+                self.start(port)
+        self.launcher.assert_not_called()
+
+    def test_free_model_port_reaches_the_launcher(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        with self.assertRaisesRegex(RuntimeError, "without a running process"):
+            self.start(port)
+        self.launcher.assert_called_once()
 
 
 @unittest.skipUnless(os.name == "nt", "Windows launcher helper")

@@ -1,4 +1,4 @@
-"""Loopback ports of this installation's dashboard, gateway and control services."""
+"""Loopback ports of this installation's services and local model servers."""
 
 import json
 import sys
@@ -7,7 +7,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "127.0.0.1"
-DEFAULTS = {"dashboard": 8020, "gateway": 8021, "control": 8022}
+# model_base + N is the port of this installation's Nth saved model configuration.
+DEFAULTS = {"dashboard": 8020, "gateway": 8021, "control": 8022, "model_base": 8200}
 
 
 def load(root=ROOT):
@@ -17,7 +18,7 @@ def load(root=ROOT):
     if path.is_file():
         configured = json.loads(path.read_text(encoding="utf-8-sig")).get("service_ports", {})
     if not isinstance(configured, dict) or set(configured) - set(DEFAULTS):
-        raise ValueError("service_ports accepts only dashboard, gateway and control")
+        raise ValueError("service_ports accepts only dashboard, gateway, control and model_base")
     ports = {**DEFAULTS, **configured}
     for service, port in ports.items():
         # bool is an int subclass; reject it explicitly.

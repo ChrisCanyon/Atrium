@@ -87,11 +87,15 @@ second installation beside an existing one, add a `service_ports` block to this
 installation's `config.json` before starting anything:
 
 ```json
-"service_ports": {"dashboard": 9020, "gateway": 9021, "control": 9022}
+"service_ports": {"dashboard": 9020, "gateway": 9021, "control": 9022, "model_base": 9200}
 ```
 
 Every script and service of this installation then uses those ports; omitted
-entries keep their defaults. Use the matching gateway URL in step 6.
+entries keep their defaults. `model_base` sets where this installation's model
+servers listen: saved configuration N uses port `model_base + N` (8201, 8202, ...
+by default), whatever `port` its settings file names. Starting a model on a port
+that something else already holds fails with the owning PID. Use the matching
+gateway URL in step 6.
 
 Stop the services with `./scripts/stop-gateway.ps1`, `./scripts/stop-control.ps1`
 and `./scripts/stop-dashboard.ps1`. `./scripts/start-atrium.ps1` also requires an installed OpenChamber; it starts
@@ -103,14 +107,16 @@ scheduled task, which persists until you remove it.
 
 ```powershell
 ./scripts/cluster-admin.ps1 model-import primary my-model.gguf
-./scripts/cluster-admin.ps1 config-save primary <sha256> ./my-settings.json
+./scripts/cluster-admin.ps1 config-save primary <sha256> ./private/my-settings.json
 ./scripts/cluster-admin.ps1 benchmark-run <configuration-id> fit
 ./scripts/cluster-admin.ps1 publish <configuration-id> my-chat --default --minimum-context 32768 --description "My local chat model"
 ```
 
-`model-import` prints the file's SHA-256. `my-settings.json` holds the launch
-settings for that model; the fields match `config/node.example.json`, and the
-dashboard's Chat Lab page edits the same settings. The `fit` benchmark searches for an allocation that loads; validate sustained
+`model-import` prints the file's SHA-256. `private/my-settings.json` (ignored by
+Git) holds the launch settings for that model; the fields match `config/node.example.json`, and the
+dashboard's Chat Lab page edits the same settings. The `fit` benchmark searches for an allocation that loads, and refuses to run
+while any other llama.cpp server is running on the machine, including another
+installation's, because it would distort the measurement. Validate sustained
 inference and occupied-context headroom separately. `publish` creates the
 deployment and the alias applications use.
 
@@ -119,16 +125,17 @@ deployment and the alias applications use.
 Create one key per application. The CLI writes the key to the file and never
 prints it; `private/` is ignored by Git.
 
+`connect` saves the URL and key path for your Windows user, shared by every
+installation and every application using the client. If this machine already
+has another installation or client connection, skip `connect` and set
+`ATRIUM_URL` and `ATRIUM_API_KEY_FILE` in this shell instead.
+
 ```powershell
 ./scripts/cluster-admin.ps1 client-key-create my-app --output ./private/my-app.key
 ./scripts/atrium.ps1 connect http://127.0.0.1:8021 --key-file ./private/my-app.key
 ./scripts/atrium.ps1 inventory
 'Say hello in five words.' | ./scripts/atrium.ps1 chat my-chat -
 ```
-
-`connect` saves the URL and key path for your Windows user, shared by every
-installation. When you run more than one, set `ATRIUM_URL` and
-`ATRIUM_API_KEY_FILE` per shell instead.
 
 Other projects install the client with
 `pipx install git+https://github.com/ChrisCanyon/atrium-client.git` and
