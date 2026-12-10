@@ -75,33 +75,50 @@ primary node; no observer or secondary configuration is required.
 
 ## 4. Start the services
 
-```powershell
-./scripts/start-control.ps1
-./scripts/start-gateway.ps1
-./scripts/cluster-admin.ps1 doctor
-```
-
-The control service listens on `127.0.0.1:8022` and the gateway on
-`127.0.0.1:8021`. No model loads yet. To use other ports, for example to run a
-second installation beside an existing one, add a `service_ports` block to this
-installation's `config.json` before starting anything:
+If another installation already runs on this machine, first give this one its
+own ports by adding a `service_ports` block to its `config.json`:
 
 ```json
 "service_ports": {"dashboard": 9020, "gateway": 9021, "control": 9022, "model_base": 9200}
 ```
 
 Every script and service of this installation then uses those ports; omitted
-entries keep their defaults. `model_base` sets where this installation's model
-servers listen: saved configuration N uses port `model_base + N` (8201, 8202, ...
-by default), whatever `port` its settings file names. Starting a model on a port
-that something else already holds fails with the owning PID. Use the matching
-gateway URL in step 6.
+entries keep their defaults (8020, 8021, 8022 and 8200). `model_base` sets where
+this installation's model servers listen: saved configuration N uses port
+`model_base + N` (8201, 8202, ... by default), whatever `port` its settings file
+names. Starting a model on a port that something else already holds fails with
+the owning PID. OpenChamber's port 3000 is not covered; run it in one
+installation only.
 
-Stop the services with `./scripts/stop-gateway.ps1`, `./scripts/stop-control.ps1`
-and `./scripts/stop-dashboard.ps1`. `./scripts/start-atrium.ps1` also requires an installed OpenChamber; it starts
-these plus the dashboard (`http://127.0.0.1:8020/`) and OpenChamber, and
-`./scripts/install-startup.ps1` registers that launcher as a Windows logon
-scheduled task, which persists until you remove it.
+```powershell
+./scripts/start-control.ps1
+./scripts/start-gateway.ps1
+./scripts/cluster-admin.ps1 doctor
+```
+
+The control service and the gateway start on their ports; no model loads yet.
+`doctor` reports each service and prints the URLs it checked. `dashboard` and
+`openchamber` are `false` until you start those optional services.
+
+### Stopping
+
+Stopping the gateway leaves a loaded model running, so a restarted gateway can
+reuse it without reloading. To shut everything down, unload first, then stop
+the services:
+
+```powershell
+./scripts/cluster-admin.ps1 unload my-chat
+./scripts/stop-dashboard.ps1
+./scripts/stop-gateway.ps1
+./scripts/stop-control.ps1
+```
+
+### Starting everything at logon
+
+`./scripts/start-atrium.ps1` also requires an installed OpenChamber; it starts
+these plus the dashboard and OpenChamber, and `./scripts/install-startup.ps1`
+registers that launcher as a Windows logon scheduled task, which persists until
+you remove it.
 
 ## 5. Import a model and publish an alias
 
@@ -158,7 +175,8 @@ use the same `connect` command. Applications can also set `ATRIUM_URL` and
 `ATRIUM_API_KEY_FILE`.
 
 The first request loads the model, which can take a minute or more. After that,
-the model stays loaded until another deployment needs the same GPU.
+the model stays loaded until another deployment needs the same resource group
+(the GPU, or the CPU for a `cpu` backend), or until you unload it.
 
 ## Troubleshooting
 
